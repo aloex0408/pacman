@@ -133,6 +133,7 @@
   const BOSS_PACMAN_SCALE = .8;
   const SKULL_BOSS_PACMAN_SCALE = .68;
   const BOSS_ARENA = { left: 300, top: 125, right: 660, bottom: 355 };
+  const GULAG_ARENA = { left: 220, top: 82, right: 740, bottom: 414 };
   const SKULL_BOSS_SCALE_X = 2.02;
   const SKULL_BOSS_SCALE_Y = 1.3;
   const GULAG_INTRO_DURATION = 3;
@@ -1863,7 +1864,7 @@
     gulagDisplayedSecond = Math.ceil(gulagTime);
     gulagSpawnTimer = .45;
     gulagAttackCount = 0;
-    gulagPlayer = { x: WIDTH / 2 + 140, y: 300 };
+    gulagPlayer = { x: WIDTH / 2, y: GULAG_ARENA.bottom - 30 };
     resetGulagJoystick();
     gulagBones = [];
     gulagBeams = [];
@@ -1930,7 +1931,7 @@
   }
 
   function launchGulagBeam(count = 1) {
-    const lanes = [350, 430, 510, 590, 650];
+    const lanes = [270, 375, 480, 585, 690];
     const safeLanes = lanes.filter(x => Math.abs(x - gulagPlayer.x) > 55);
     for (let i = 0; i < count; i += 1) {
       if (safeLanes.length === 0) break;
@@ -1946,7 +1947,7 @@
 
   function spawnGulagBones() {
     gulagAttackCount += 1;
-    const arena = { left: 300, top: 125, right: 660, bottom: 355 };
+    const arena = GULAG_ARENA;
     const edge = Math.floor(Math.random() * 4);
     let x;
     let y;
@@ -1991,7 +1992,7 @@
 
     if (difficulty >= 3 && gulagAttackCount % 2 === 1) {
       const fromLeft = Math.random() < .5;
-      const sweepY = 155 + Math.random() * 165;
+      const sweepY = arena.top + 30 + Math.random() * (arena.bottom - arena.top - 60);
       const direction = fromLeft ? 1 : -1;
       for (const offset of [-38, 0, 38]) {
         gulagBones.push({
@@ -2006,8 +2007,8 @@
     }
 
     if (difficulty >= 5 && gulagAttackCount % 3 === 0) {
-      const burstX = gulagPlayer.x < 480 ? 565 : 395;
-      const burstY = gulagPlayer.y < 235 ? 300 : 160;
+      const burstX = gulagPlayer.x < 480 ? 600 : 360;
+      const burstY = gulagPlayer.y < 235 ? 335 : 160;
       const radialCount = difficulty >= 9 ? 12 : 8;
       for (let index = 0; index < radialCount; index += 1) {
         const angle = index * Math.PI * 2 / radialCount;
@@ -2028,7 +2029,7 @@
 
     if (difficulty >= 9 && gulagAttackCount % 4 === 0) {
       for (let index = 0; index < 5; index += 1) {
-        const laneX = arena.left + 30 + index * 70;
+        const laneX = arena.left + 30 + index * (arena.right - arena.left - 60) / 4;
         if (Math.abs(laneX - gulagPlayer.x) > 48) {
           launchGulagBone(
             laneX,
@@ -2067,8 +2068,14 @@
     ));
     const magnitude = Math.hypot(horizontal, vertical) || 1;
     const moveSpeed = 260;
-    gulagPlayer.x = Math.max(316, Math.min(644, gulagPlayer.x + horizontal / magnitude * moveSpeed * dt));
-    gulagPlayer.y = Math.max(142, Math.min(338, gulagPlayer.y + vertical / magnitude * moveSpeed * dt));
+    gulagPlayer.x = Math.max(
+      GULAG_ARENA.left + 16,
+      Math.min(GULAG_ARENA.right - 16, gulagPlayer.x + horizontal / magnitude * moveSpeed * dt)
+    );
+    gulagPlayer.y = Math.max(
+      GULAG_ARENA.top + 16,
+      Math.min(GULAG_ARENA.bottom - 16, gulagPlayer.y + vertical / magnitude * moveSpeed * dt)
+    );
 
     gulagSpawnTimer -= dt;
     if (gulagSpawnTimer <= 0) {
@@ -2089,7 +2096,10 @@
       }
     }
     gulagBones = compactArray(gulagBones, bone =>
-      bone.x > 280 && bone.x < 680 && bone.y > 105 && bone.y < 375
+      bone.x > GULAG_ARENA.left - 40 &&
+      bone.x < GULAG_ARENA.right + 40 &&
+      bone.y > GULAG_ARENA.top - 40 &&
+      bone.y < GULAG_ARENA.bottom + 40
     );
 
     for (const beam of gulagBeams) {
@@ -2900,12 +2910,22 @@
 
     ctx.globalAlpha = 1;
     ctx.fillStyle = "rgba(5, 4, 8, .2)";
-    ctx.fillRect(300, 125, 360, 230);
+    ctx.fillRect(
+      GULAG_ARENA.left,
+      GULAG_ARENA.top,
+      GULAG_ARENA.right - GULAG_ARENA.left,
+      GULAG_ARENA.bottom - GULAG_ARENA.top
+    );
     ctx.strokeStyle = `rgba(234, 217, 201, ${pulse})`;
     ctx.lineWidth = 3;
     ctx.shadowColor = "#ead9c9";
     ctx.shadowBlur = 14;
-    ctx.strokeRect(300, 125, 360, 230);
+    ctx.strokeRect(
+      GULAG_ARENA.left,
+      GULAG_ARENA.top,
+      GULAG_ARENA.right - GULAG_ARENA.left,
+      GULAG_ARENA.bottom - GULAG_ARENA.top
+    );
     ctx.shadowBlur = 0;
 
     if (!reducedAnimations) {
@@ -2913,8 +2933,10 @@
       ctx.globalCompositeOperation = "lighter";
       for (let ember = 0; ember < 16; ember += 1) {
         const phase = (animationTime * (.12 + ember % 4 * .035) + ember * .173) % 1;
-        const x = 310 + (ember * 71) % 340 + Math.sin(animationTime + ember) * 5;
-        const y = 350 - phase * 212;
+        const x = GULAG_ARENA.left + 10 +
+          (ember * 71) % (GULAG_ARENA.right - GULAG_ARENA.left - 20) +
+          Math.sin(animationTime + ember) * 5;
+        const y = GULAG_ARENA.bottom - phase * (GULAG_ARENA.bottom - GULAG_ARENA.top);
         ctx.globalAlpha = .12 + Math.sin(phase * Math.PI) * .32;
         ctx.fillStyle = ember % 3 === 0 ? "#fff0d6" : "#c5b7a4";
         ctx.shadowColor = "#ead9c9";
@@ -2937,10 +2959,20 @@
       ctx.fillStyle = beam.warning > 0 ? "#fff5dc" : "#d9c8a9";
       ctx.shadowColor = "#ead9c9";
       ctx.shadowBlur = beam.warning > 0 ? 9 : 28;
-      ctx.fillRect(beam.x - 11, 126, 22, 228);
+      ctx.fillRect(
+        beam.x - 11,
+        GULAG_ARENA.top,
+        22,
+        GULAG_ARENA.bottom - GULAG_ARENA.top
+      );
       if (beam.warning <= 0) {
         ctx.fillStyle = "#fff5dc";
-        ctx.fillRect(beam.x - 3, 126, 6, 228);
+        ctx.fillRect(
+          beam.x - 3,
+          GULAG_ARENA.top,
+          6,
+          GULAG_ARENA.bottom - GULAG_ARENA.top
+        );
       }
       ctx.restore();
     }
