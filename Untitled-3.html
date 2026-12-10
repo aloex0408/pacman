@@ -62,6 +62,15 @@
           <span><kbd>RT / E</kbd> Abre la tienda cuando estés cerca · cruceta/stick navega · A/× compra · B/○ cierra</span>
           <span><kbd>ESC</kbd> Pausa o reanuda la partida</span>
         </div>
+        <details class="test-access" id="testAccess">
+          <summary>Modo de prueba · jefes y tienda</summary>
+          <p>Prueba los combates y la tienda sin cambiar tu progreso normal. En la tienda tendrás monedas de prueba.</p>
+          <div class="test-boss-list" id="testBossList"></div>
+          <div class="test-extra-links">
+            <a href="?prueba=gulag">CALAVERA DEL GULAG · JEFE SECRETO</a>
+            <a href="?prueba=tienda">ABRIR TIENDA · 100 MONEDAS DE PRUEBA</a>
+          </div>
+        </details>
       </div>
 
       <div class="game-card">
@@ -100,6 +109,7 @@
 
         <div class="game-stage" id="gameStage">
           <canvas id="gameCanvas" width="960" height="450" aria-label="Juego de Pac-Man"></canvas>
+          <div class="combat-arena" id="combatArena" hidden></div>
           <div class="start-panel" id="startPanel">
             <span class="panel-icon">▶</span>
             <h2>Tu misión: vencer a todos los jefes</h2>
@@ -194,6 +204,7 @@
             <span class="boss-attack-hint" id="bossAttackHint"></span>
             <span class="boss-intro-status" id="bossIntroStatus" aria-live="polite" hidden></span>
             <p class="boss-controls">WASD / JOYSTICK PARA ESQUIVAR · RT / SHIFT / Y PARA EL DASH</p>
+            <a class="boss-test-return" id="testReturnLink" href="?prueba=pruebas" aria-label="Volver a pruebas" title="Volver a pruebas" hidden>↩</a>
           </div>
         </div>
 

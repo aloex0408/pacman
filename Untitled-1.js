@@ -22,6 +22,11 @@
   const milestoneLabel = document.getElementById("milestoneLabel");
   const milestoneValue = document.getElementById("milestoneValue");
   const bossPanel = document.getElementById("bossPanel");
+  const testAccess = document.getElementById("testAccess");
+  const testBossList = document.getElementById("testBossList");
+  const testReturnLink = document.getElementById("testReturnLink");
+  const shopContinueButton = document.getElementById("shopContinueButton");
+  const combatArena = document.getElementById("combatArena");
   const bossName = document.getElementById("bossName");
   const bossLore = document.getElementById("bossLore");
   const bossStatus = document.getElementById("bossStatus");
@@ -54,10 +59,19 @@
   }
 
   function updateBossAttackCue() {
-    const patterns = boss.type.attackSet === "shadow"
+    const patterns = boss.isSkull
+      ? [
+        "RÁFAGA LENTA · BUSCA UN HUECO",
+        "ABANICO PEQUEÑO · CAMBIA DE ALTURA",
+        "RÁFAGA CORTA · MANTENTE EN MOVIMIENTO",
+        "ABANICO ÓSEO · ESQUIVA CON TIEMPO"
+      ]
+      : boss.type.attackSet === "shadow"
       ? ["CORTES UMBRÍOS · CAMBIA DE CARRIL", "LÁTIGOS DE SOMBRA · MUÉVETE", "JUICIO ROJO · DASH PARA ESCAPAR", "ABANICO UMBRÍO · CRUZA LOS PROYECTILES"]
       : boss.type.attackSet === "cosmic"
         ? ["PULSO ESTELAR · BUSCA UN HUECO", "ÓRBITAS VIOLETAS · CRUZA EL PATRÓN", "LLUVIA CÓSMICA · NO TE DETENGAS", "ABANICO CÓSMICO · CAMBIA DE ALTURA"]
+        : boss.type.attackSet === "temporal"
+          ? ["GOLPE GRAVITATORIO · CAMBIA EL MOMENTO", "ANILLO TEMPORAL · ROMPE LA ÓRBITA", "REWIND ABISMAL · DASH AL PASADO", "RELOJ CERO · CRUZA EL RIFT"]
         : boss.type.attackSet === "blackHole"
           ? ["MAREA GRAVITATORIA · ALÉJATE", "ANILLO DE EVENTOS · ROMPE LA ÓRBITA", "COLAPSO · DASH AL CARRIL SEGURO", "ABANICO ABISMAL · SIGUE EN MOVIMIENTO"]
           : [
@@ -117,6 +131,10 @@
   const PACMAN_WIDTH = 68;
   const PACMAN_HEIGHT = 66;
   const BOSS_PACMAN_SCALE = .8;
+  const SKULL_BOSS_PACMAN_SCALE = .68;
+  const BOSS_ARENA = { left: 300, top: 125, right: 660, bottom: 355 };
+  const SKULL_BOSS_SCALE_X = 2.02;
+  const SKULL_BOSS_SCALE_Y = 1.3;
   const GULAG_INTRO_DURATION = 3;
   const BOSS_CONTROL_INTRO_DURATION = 3;
   const DASH_DURATION = .28;
@@ -128,8 +146,15 @@
   const POWERUP_DURATION = 5;
   const FRENZY_KILLS_FOR_BOSS = 10;
   const FIRST_SHOP_SCORE = 75000;
+  const testParam = new URLSearchParams(window.location.search).get("prueba");
+  const bossPreviewMode = ["eclipse", "arconte", "singularidad"].includes(
+    new URLSearchParams(window.location.search).get("jefe")
+  ) || testParam === "gulag" || /^jefe-\d+$/.test(testParam || "");
+  const shopTestMode = testParam === "tienda";
+  const testListMode = testParam === "pruebas";
 
   let state = "ready";
+  let testMode = false;
   let pausedFromState = null;
   let runElapsed = 0;
   let pendingBoss = false;
@@ -206,8 +231,8 @@
   let weaponImpacts = [];
   const skullBossType = {
     name: "CALAVERA DEL GULAG",
-    primary: "#e7d8c6",
-    secondary: "#38212c",
+    primary: "#f7f7f2",
+    secondary: "#111827",
     accent: "#ff244b",
     attackLabel: "PATRÓN ÓSEO",
     musicMode: "bossSkull"
@@ -224,6 +249,11 @@
     { name: "Inky", color: "#46d7ff", glow: "#8be8ff" },
     { name: "Clyde", color: "#ffd43b", glow: "#ffe98c" }
   ];
+  const shipVariants = [
+    { name: "Brasa", color: "#ff5f54", glow: "#ffb27b" },
+    { name: "Ámbar", color: "#f08a32", glow: "#ffd166" },
+    { name: "Rosa", color: "#e94f78", glow: "#ffacc2" }
+  ];
 
   const legacyBossTypes = [
     { name: "ALIENÍGENA", primary: "#7c5cff", secondary: "#542fb0", accent: "#c8ff3d", attackLabel: "PATRÓN ÓSEO", musicMode: "boss" },
@@ -238,9 +268,9 @@
     { name: "ESPECTRO GALÁCTICO", primary: "#7c5cff", secondary: "#29205f", accent: "#46d7ff", attackLabel: "PATRÓN ÓSEO", musicMode: "boss" }
   ];
   const loreBossTypes = [
-    { name: "CABALLERO DEL ECLIPSE", primary: "#293044", secondary: "#10121b", accent: "#ff3b55", attackLabel: "JUICIO UMBRÍO", attackSet: "shadow", musicMode: "bossEclipse", mainBoss: true, lore: "Guardián de una estrella muerta; su juramento convierte la luz en filo." },
-    { name: "ARCONTE VIOLETA", primary: "#a66bff", secondary: "#442078", accent: "#f0d7ff", attackLabel: "PULSO ESTELAR", attackSet: "cosmic", musicMode: "bossCosmic", mainBoss: true, lore: "Conciencia nacida entre galaxias; cada latido pliega el espacio." },
-    { name: "SINGULARIDAD · ABISMO FINAL", primary: "#3b1a0b", secondary: "#080606", accent: "#ff6a00", attackLabel: "COLAPSO", attackSet: "blackHole", musicMode: "bossBlackHole", mainBoss: true, lore: "El universo reducido a un núcleo voraz: cuando despierta, hasta las estrellas caen." }
+    { name: "CABALLERO DEL ECLIPSE", primary: "#293044", secondary: "#10121b", accent: "#ff2f52", attackLabel: "JUICIO UMBRÍO", attackSet: "shadow", musicMode: "bossEclipse", mainBoss: true, lore: "El verdugo de la última aurora. Lleva puesta la noche y desafía a todo aquel que aún vea." },
+    { name: "ARCONTE VIOLETA · EMPERADOR", primary: "#a66bff", secondary: "#442078", accent: "#f0d7ff", attackLabel: "PULSO ESTELAR", attackSet: "cosmic", musicMode: "bossCosmic", mainBoss: true, lore: "El soberano que dobla galaxias con una mirada. Los mundos son sus soldados." },
+    { name: "SINGULARIDAD · CABALLERO AGUJERO NEGRO", primary: "#17100c", secondary: "#050505", accent: "#ff7a18", attackLabel: "COLAPSO TEMPORAL", attackSet: "temporal", musicMode: "bossBlackHole", mainBoss: true, lore: "Guardián condenado a recorrer cada segundo posible. Su agujero negro devora el tiempo antes que la luz." }
   ];
   const bossTypes = [...legacyBossTypes, ...loreBossTypes];
   let undefeatedBossTypes = [...bossTypes];
@@ -268,6 +298,7 @@
     vy: 0,
     grounded: true,
     ducking: false,
+    duckProgress: 0,
     duckHeld: false,
     duckUntil: 0,
     facing: 1,
@@ -290,11 +321,12 @@
     return Math.floor(value).toString().padStart(5, "0");
   }
 
-  function setBossPacmanSize(isBossFight) {
-    const scale = isBossFight ? BOSS_PACMAN_SCALE : 1;
+  function setBossPacmanSize(isBossFight, bossScale = BOSS_PACMAN_SCALE) {
+    const scale = isBossFight ? bossScale : 1;
     const width = PACMAN_WIDTH * scale;
     const height = PACMAN_HEIGHT * scale;
     pacman.x += (pacman.width - width) / 2;
+    pacman.y += (pacman.height - height) / 2;
     pacman.width = width;
     pacman.height = height;
   }
@@ -323,6 +355,7 @@
     powerStatusEl.parentElement.classList.toggle("power-active", powerTimer > 0);
 
     if (actionPrompt) {
+      actionPrompt.classList.toggle("boss-active", boss.active);
       setTextIfChanged(actionPrompt, shopOpen
         ? "TIENDA ABIERTA · ELIGE UNA MEJORA"
         : shopVisit
@@ -514,6 +547,11 @@
   }
 
   function closeSharkShop() {
+    if (shopTestMode) {
+      window.location.search = "?prueba=pruebas";
+      return;
+    }
+
     shopOpen = false;
     stage.classList.remove("shop-open");
     window.pacmanAudio.setMode("race");
@@ -597,6 +635,7 @@
 
   function handlePlayerHit(obstacle) {
     if (state !== "running" || pacman.hitTimer > 0 || dashTimer > 0) return;
+    if (testMode && boss.active) return;
     if (powerTimer > 0 && (obstacle.type === "ghost" || obstacle.type === "ship")) {
       const index = obstacles.indexOf(obstacle);
       if (index >= 0) obstacles.splice(index, 1);
@@ -644,7 +683,12 @@
     stage.classList.remove("damage-shake");
     void stage.offsetWidth;
     stage.classList.add("damage-shake");
-    createBurst(pacman.x + 25, pacman.y + 25, colors.coral, 18);
+    createBurst(
+      pacman.x + pacman.width / 2,
+      pacman.y + pacman.height / 2,
+      boss.active ? "#52a4ff" : colors.coral,
+      18
+    );
     milestoneLabel.textContent = "VIDA";
     milestoneValue.textContent = `${lives}`;
     milestoneToast.classList.remove("frenzy");
@@ -656,8 +700,10 @@
 
     if (!lostGulagLife && lives > 0) {
       if (boss.active) {
-        pacman.x = (WIDTH - pacman.width) / 2;
-        pacman.y = (55 + GROUND_Y - pacman.height) / 2;
+        pacman.x = (BOSS_ARENA.left + BOSS_ARENA.right - pacman.width) / 2;
+        pacman.y = boss.isSkull
+          ? BOSS_ARENA.bottom - pacman.height
+          : (BOSS_ARENA.top + BOSS_ARENA.bottom - pacman.height) / 2;
         pacman.facing = 1;
       } else {
         pacman.y = GROUND_Y - pacman.height;
@@ -752,6 +798,7 @@
     undefeatedBossTypes = [...bossTypes];
     boss.active = false;
     boss.isSkull = false;
+    combatArena.hidden = true;
     bossControlsTimer = 0;
     bossJoystickEnabled = false;
     setBossPacmanSize(false);
@@ -786,6 +833,7 @@
     pacman.vy = 0;
     pacman.grounded = true;
     pacman.ducking = false;
+    pacman.duckProgress = 0;
     pacman.duckHeld = false;
     pacman.runFrame = 0;
     stage.classList.remove("shop-visit");
@@ -793,12 +841,13 @@
     updateHud();
   }
 
-  function startGame() {
+  function startGame(testing = false) {
     state = "running";
     startPanel.hidden = true;
     gameOverPanel.hidden = true;
     victoryPanel.hidden = true;
     resetGame();
+    testMode = testing;
     pausedFromState = null;
     syncPauseControls();
     window.pacmanAudio.unlock();
@@ -903,7 +952,7 @@
     updateHud();
   }
 
-  function activateBoss(advanceBossThreshold = true, bypassUnlock = false) {
+  function activateBoss(advanceBossThreshold = true, bypassUnlock = false, typeOverride = null) {
     if (!bypassUnlock && runElapsed < BOSS_UNLOCK_SECONDS) {
       pendingBoss = true;
       pendingBossAdvancesThreshold = pendingBossAdvancesThreshold || advanceBossThreshold;
@@ -913,13 +962,21 @@
     pendingBossAdvancesThreshold = false;
     if (undefeatedBossTypes.length === 0) return;
     boss.active = true;
+    combatArena.hidden = false;
     boss.isSkull = false;
     setBossPacmanSize(true);
     bossControlsTimer = BOSS_CONTROL_INTRO_DURATION;
     bossJoystickEnabled = false;
     setBossJoystickControls(false);
     skullAttackCount = 0;
-    boss.type = getNextBossType();
+    boss.type = typeOverride || getNextBossType();
+    combatArena.dataset.tier = boss.type.attackSet === "temporal"
+      ? "temporal"
+      : boss.type.attackSet === "shadow"
+        ? "shadow"
+        : boss.type.attackSet === "cosmic"
+          ? "cosmic"
+          : "gulag";
     bossMusicError = false;
     window.pacmanAudio.startBossTrack(boss.type.musicMode);
     bossNextAttackAt = window.pacmanAudio.getNextBossAttackTime();
@@ -938,7 +995,8 @@
     boss.anger = 0;
     boss.shake = 0;
     boss.time = 0;
-    pacman.y = GROUND_Y - pacman.height - 90;
+    pacman.x = (BOSS_ARENA.left + BOSS_ARENA.right - pacman.width) / 2;
+    pacman.y = (BOSS_ARENA.top + BOSS_ARENA.bottom - pacman.height) / 2;
     pacman.vy = 0;
     pacman.grounded = false;
     pacman.ducking = false;
@@ -953,6 +1011,8 @@
     stage.classList.remove("shop-open");
     sharkShopPanel.hidden = true;
     bossPanel.hidden = false;
+    bossPanel.dataset.tier = boss.type.mainBoss ? "final" : "boss";
+    bossPanel.dataset.attackSet = boss.type.attackSet || "";
     bossName.textContent = boss.type.name;
     bossLore.textContent = boss.type.lore || "";
     bossLore.hidden = !boss.type.lore;
@@ -960,7 +1020,7 @@
     updateBossAttackCue();
     updateBossAttackCountdown();
     bossIntroStatus.hidden = false;
-    bossIntroStatus.textContent = `JOYSTICK EN ${Math.ceil(bossControlsTimer)}s`;
+    bossIntroStatus.textContent = `CORAZÓN AZUL · JOYSTICK EN ${Math.ceil(bossControlsTimer)}s`;
     brainProjectiles = [];
     weaponImpacts = [];
     ammoPickups = [];
@@ -971,8 +1031,10 @@
 
   function activateSkullBoss() {
     boss.active = true;
+    combatArena.hidden = false;
+    combatArena.dataset.tier = "skull";
     boss.isSkull = true;
-    setBossPacmanSize(true);
+    setBossPacmanSize(true, SKULL_BOSS_PACMAN_SCALE);
     bossControlsTimer = BOSS_CONTROL_INTRO_DURATION;
     bossJoystickEnabled = false;
     setBossJoystickControls(false);
@@ -985,7 +1047,8 @@
     boss.anger = 0;
     boss.shake = 0;
     boss.time = 0;
-    pacman.y = GROUND_Y - pacman.height - 90;
+    pacman.x = (BOSS_ARENA.left + BOSS_ARENA.right - pacman.width) / 2;
+    pacman.y = BOSS_ARENA.bottom - pacman.height;
     pacman.vy = 0;
     pacman.grounded = false;
     pacman.ducking = false;
@@ -1012,6 +1075,8 @@
     ammoPickups = [];
     obstacles = [];
     bossPanel.hidden = false;
+    bossPanel.dataset.tier = "skull";
+    bossPanel.dataset.attackSet = "skull";
     bossName.textContent = boss.type.name;
     bossLore.textContent = "";
     bossLore.hidden = true;
@@ -1019,7 +1084,7 @@
     updateBossAttackCue();
     updateBossAttackCountdown();
     bossIntroStatus.hidden = false;
-    bossIntroStatus.textContent = `JOYSTICK EN ${Math.ceil(bossControlsTimer)}s`;
+    bossIntroStatus.textContent = `CORAZÓN AZUL · JOYSTICK EN ${Math.ceil(bossControlsTimer)}s`;
     createBurst(boss.x + boss.width / 2, boss.y + boss.height / 2, boss.type.accent, 48);
     milestoneLabel.textContent = "JUICIO DESBLOQUEADO";
     milestoneValue.textContent = "¡JEFE SECRETO!";
@@ -1032,8 +1097,14 @@
   }
 
   function defeatBoss() {
+    if (testMode) {
+      window.location.search = "?prueba=pruebas";
+      return;
+    }
+
     const skullBossDefeated = boss.isSkull;
     boss.active = false;
+    combatArena.hidden = true;
     boss.isSkull = false;
     bossControlsTimer = 0;
     bossJoystickEnabled = false;
@@ -1094,7 +1165,7 @@
       height,
       vy,
       life: 3,
-      telegraph: style === "skullBeam" ? 1.05 : 0,
+      telegraph: style === "skullBeam" ? 1.05 : .45,
       bobAmplitude,
       phase,
       passed: false
@@ -1122,8 +1193,16 @@
     const enraged = Number.isFinite(musicDuration) &&
       musicDuration > 0 &&
       window.pacmanAudio.getCurrentTrackTime() >= musicDuration * .6;
-    const speedMultiplier = enraged ? 1.25 : 1;
+    const speedMultiplier = enraged && !boss.isSkull ? 1.25 : 1;
     const pattern = (skullAttackCount - 1) % 4;
+    if (boss.isSkull) {
+      boss.anger = 1;
+      boss.shake = .8;
+      createBurst(startX, BOSS_ARENA.bottom - 10, boss.type.accent, 18);
+      spawnSkullBossAttack(pattern, speedMultiplier);
+      createBurst(startX, BOSS_ARENA.bottom - 10, boss.type.accent, enraged ? 16 : 10);
+      return;
+    }
 
     if (boss.type.attackSet === "shadow") {
       if (pattern === 0) {
@@ -1219,6 +1298,74 @@
         }
       } else {
         spawnBossFanAttack(startX, boss.y + 170, "cosmic", speedMultiplier);
+      }
+    } else if (boss.type.attackSet === "temporal") {
+      boss.gravityTimer = pattern === 0 ? 1.2 : 0;
+      if (pattern === 0) {
+        for (let lane = 0; lane < 7; lane += 1) {
+          if (lane === 3) continue;
+          const y = BOSS_ARENA.top + 22 + lane * 29;
+          const fromLeft = lane % 2 === 0;
+          const hazard = obstacles[obstacles.push({
+            type: "bossObstacle",
+            bossStyle: "temporal",
+            x: fromLeft ? BOSS_ARENA.left - 20 : BOSS_ARENA.right - 10,
+            y,
+            width: 28,
+            height: 28,
+            bossVx: (fromLeft ? 1 : -1) * 280 * speedMultiplier,
+            vy: lane === 3 ? 0 : (lane < 3 ? 35 : -35),
+            life: 3.4,
+            telegraph: .55,
+            passed: false,
+            angle: lane * Math.PI / 6
+          }) - 1];
+          hazard.angle = lane * Math.PI / 6;
+        }
+      } else if (pattern === 1) {
+        for (let index = 0; index < 10; index += 1) {
+          const angle = index * Math.PI * 2 / 10 + boss.time * .3;
+          const radius = 82;
+          const hazard = obstacles[obstacles.push({
+            type: "bossObstacle",
+            bossStyle: "temporal",
+            x: (BOSS_ARENA.left + BOSS_ARENA.right) / 2 + Math.cos(angle) * radius - 14,
+            y: (BOSS_ARENA.top + BOSS_ARENA.bottom) / 2 + Math.sin(angle) * radius - 14,
+            width: 28,
+            height: 28,
+            bossVx: -Math.sin(angle) * 190 * speedMultiplier,
+            vy: Math.cos(angle) * 190 * speedMultiplier,
+            life: 3.8,
+            telegraph: .7,
+            passed: false,
+            angle
+          }) - 1];
+        }
+      } else if (pattern === 2) {
+        const targetX = pacman.x + pacman.width / 2;
+        const targetY = pacman.y + pacman.height / 2;
+        for (let index = 0; index < 6; index += 1) {
+          const angle = index * Math.PI * 2 / 6;
+          const originX = (BOSS_ARENA.left + BOSS_ARENA.right) / 2 + Math.cos(angle) * 105;
+          const originY = (BOSS_ARENA.top + BOSS_ARENA.bottom) / 2 + Math.sin(angle) * 75;
+          const projectileAngle = Math.atan2(targetY - originY, targetX - originX);
+          obstacles.push({
+            type: "bossObstacle",
+            bossStyle: "temporal",
+            x: originX,
+            y: originY,
+            width: 26,
+            height: 26,
+            bossVx: Math.cos(projectileAngle) * 300 * speedMultiplier,
+            vy: Math.sin(projectileAngle) * 300 * speedMultiplier,
+            life: 3,
+            telegraph: .75,
+            passed: false,
+            angle: projectileAngle
+          });
+        }
+      } else {
+        spawnBossFanAttack((BOSS_ARENA.left + BOSS_ARENA.right) / 2, BOSS_ARENA.top + 30, "temporal", speedMultiplier);
       }
     } else if (boss.type.attackSet === "blackHole") {
       if (pattern === 0) {
@@ -1363,6 +1510,61 @@
     }
   }
 
+  function getSkullAttackOrigin(targetX, targetY) {
+    const centerX = boss.x + boss.width / 2;
+    const centerY = boss.y + boss.height / 2 - 19.5 * SKULL_BOSS_SCALE_Y;
+    let directionX = targetX - centerX;
+    let directionY = targetY - centerY;
+    const directionLength = Math.hypot(directionX, directionY);
+    if (directionLength === 0) {
+      directionX = 0;
+      directionY = 1;
+    }
+
+    const normalizedDistance = Math.sqrt(
+      (directionX * directionX) / (84 * SKULL_BOSS_SCALE_X) ** 2 +
+      (directionY * directionY) / (116.5 * SKULL_BOSS_SCALE_Y) ** 2
+    );
+    if (normalizedDistance <= 1) {
+      directionX = 0;
+      directionY = 1;
+    }
+
+    const boundaryScale = 1 / Math.sqrt(
+      (directionX * directionX) / (84 * SKULL_BOSS_SCALE_X) ** 2 +
+      (directionY * directionY) / (116.5 * SKULL_BOSS_SCALE_Y) ** 2
+    );
+    const radialLength = Math.hypot(directionX, directionY);
+    return {
+      x: centerX + directionX * boundaryScale + directionX / radialLength * 24,
+      y: centerY + directionY * boundaryScale + directionY / radialLength * 24
+    };
+  }
+
+  function spawnSkullBossAttack(pattern, speedMultiplier) {
+    const targetX = pacman.x + pacman.width / 2;
+    const targetY = pacman.y + pacman.height / 2;
+    const origin = getSkullAttackOrigin(targetX, targetY);
+    const shotCounts = [3, 4, 5, 3];
+    const spreads = [.18, .28, .12, .22];
+    const baseSpeeds = [190, 175, 210, 190];
+    const patternIndex = pattern % shotCounts.length;
+    const count = shotCounts[patternIndex];
+    const spread = spreads[patternIndex];
+    const projectileSpeed = baseSpeeds[patternIndex] * speedMultiplier;
+    const targetAngle = Math.atan2(targetY - origin.y, targetX - origin.x);
+
+    for (let index = 0; index < count; index += 1) {
+      const angle = targetAngle + (index - (count - 1) / 2) * spread / Math.max(1, count - 1);
+      spawnBossHazard(origin.x - 14, origin.y - 10, 28, 20, "bone");
+      const hazard = obstacles[obstacles.length - 1];
+      hazard.bossVx = Math.cos(angle) * projectileSpeed;
+      hazard.vy = Math.sin(angle) * projectileSpeed;
+      hazard.angle = angle;
+      hazard.telegraph = .8;
+    }
+  }
+
   function spawnAmmoPickup() {
     const positions = [];
     for (let x = 340; x <= WIDTH - 70; x += 80) {
@@ -1469,7 +1671,8 @@
 
   function spawnObstacle() {
     const type = Math.random() < .65 ? "ghost" : "ship";
-    const variant = ghostVariants[Math.floor(Math.random() * ghostVariants.length)];
+    const variants = type === "ghost" ? ghostVariants : shipVariants;
+    const variant = variants[Math.floor(Math.random() * variants.length)];
 
     if (type === "ghost") {
       const height = 52;
@@ -1504,7 +1707,15 @@
   }
 
   function getPacmanHitBox() {
-    const scale = boss.active ? BOSS_PACMAN_SCALE : 1;
+    if (boss.active) {
+      return {
+        x: pacman.x + pacman.width * .29,
+        y: pacman.y + pacman.height * .25,
+        width: pacman.width * .42,
+        height: pacman.height * .58
+      };
+    }
+    const scale = boss.active ? pacman.width / PACMAN_WIDTH : 1;
     if (pacman.ducking) {
       return {
         x: pacman.x + 12 * scale,
@@ -1526,6 +1737,26 @@
       a.x + a.width > b.x &&
       a.y < b.y + b.height &&
       a.y + a.height > b.y;
+  }
+
+  function overlapsSkullBoss(x, y) {
+    if (!boss.active || !boss.isSkull) return false;
+
+    const hitBox = {
+      x: x + pacman.width * .29,
+      y: y + pacman.height * .25,
+      width: pacman.width * .42,
+      height: pacman.height * .58
+    };
+    const centerX = hitBox.x + hitBox.width / 2;
+    const centerY = hitBox.y + hitBox.height / 2;
+    const skullCenterX = boss.x + boss.width / 2;
+    const skullCenterY = boss.y + boss.height / 2 - 19.5 * SKULL_BOSS_SCALE_Y;
+    const radiusX = 84 * SKULL_BOSS_SCALE_X + hitBox.width / 2;
+    const radiusY = 116.5 * SKULL_BOSS_SCALE_Y + hitBox.height / 2 + 8;
+    const horizontal = (centerX - skullCenterX) / radiusX;
+    const vertical = (centerY - skullCenterY) / radiusY;
+    return horizontal * horizontal + vertical * vertical < 1;
   }
 
   function endGame() {
@@ -1672,7 +1903,7 @@
     obstacles = [];
     pacman.x = (WIDTH - pacman.width) / 2;
     pacman.y = boss.active
-      ? (55 + GROUND_Y - pacman.height) / 2
+      ? (BOSS_ARENA.top + BOSS_ARENA.bottom - pacman.height) / 2
       : GROUND_Y - pacman.height;
     pacman.vy = 0;
     pacman.grounded = true;
@@ -1882,6 +2113,16 @@
 
     const dt = Math.max(0, Math.min((timestamp - lastTime) / 1000, .05));
     lastTime = timestamp;
+    const duckTarget = pacman.ducking ? 1 : 0;
+    if (window.pacmanSettings.reducedAnimations || window.pacmanSettings.mobileModeEnabled) {
+      pacman.duckProgress = duckTarget;
+    } else {
+      const duckEase = 1 - Math.exp(-dt * 18);
+      pacman.duckProgress += (duckTarget - pacman.duckProgress) * duckEase;
+      if (Math.abs(duckTarget - pacman.duckProgress) < .005) {
+        pacman.duckProgress = duckTarget;
+      }
+    }
     dashTimer = Math.max(0, dashTimer - dt);
     dashCooldown = Math.max(0, dashCooldown - dt);
     const musicMode = shopOpen
@@ -1941,7 +2182,7 @@
     if (boss.active) {
       if (bossControlsTimer > 0) {
         bossControlsTimer = Math.max(0, bossControlsTimer - dt);
-        bossIntroStatus.textContent = `JOYSTICK EN ${Math.ceil(bossControlsTimer)}s`;
+        bossIntroStatus.textContent = `CORAZÓN AZUL · JOYSTICK EN ${Math.ceil(bossControlsTimer)}s`;
         if (bossControlsTimer === 0) {
           bossIntroStatus.hidden = true;
           setBossJoystickControls(true);
@@ -1951,14 +2192,17 @@
       boss.anger = Math.max(0, boss.anger - dt * 2.2);
       boss.shake = Math.max(0, boss.shake - dt * 2.5);
       boss.gravityTimer = Math.max(0, boss.gravityTimer - dt);
-      bossObstacleTimer = Math.max(
-        0,
-        bossNextAttackAt - window.pacmanAudio.getCurrentTrackTime()
-      );
+      bossObstacleTimer = bossMusicError
+        ? Math.max(0, bossObstacleTimer - dt)
+        : Math.max(0, bossNextAttackAt - window.pacmanAudio.getCurrentTrackTime());
       if (bossObstacleTimer <= 0) {
         placeBossAttack();
-        bossNextAttackAt = window.pacmanAudio.getNextBossAttackTime();
-        bossObstacleTimer = bossNextAttackAt - window.pacmanAudio.getCurrentTrackTime();
+        if (bossMusicError) {
+          bossObstacleTimer = window.pacmanAudio.getBossAttackInterval();
+        } else {
+          bossNextAttackAt = window.pacmanAudio.getNextBossAttackTime();
+          bossObstacleTimer = bossNextAttackAt - window.pacmanAudio.getCurrentTrackTime();
+        }
         updateBossAttackCue();
       }
       updateBossAttackCountdown();
@@ -2063,18 +2307,39 @@
         verticalDirection /= directionMagnitude;
       }
       if (boss.gravityTimer > 0 && dashTimer <= 0) {
-        horizontalDirection += Math.sign(boss.x + boss.width / 2 - pacman.x) * .22;
-        verticalDirection += Math.sign(boss.y + boss.height / 2 - pacman.y) * .22;
+        if (boss.type.attackSet !== "temporal") {
+          horizontalDirection += Math.sign(boss.x + boss.width / 2 - pacman.x) * .22;
+          verticalDirection += Math.sign(boss.y + boss.height / 2 - pacman.y) * .22;
+        }
       }
       const bossMoveSpeed = 360 * (1 + bossSpeedLevel * .25) * (dashTimer > 0 ? 2.8 : 1);
-      pacman.x = Math.max(0, Math.min(
-        WIDTH - pacman.width,
-        pacman.x + horizontalDirection * bossMoveSpeed * dt
-      ));
-      pacman.y = Math.max(
-        55,
-        Math.min(GROUND_Y - pacman.height, pacman.y + verticalDirection * 300 * dt)
-      );
+      if (boss.isSkull) {
+        const moveX = horizontalDirection * bossMoveSpeed * dt;
+        const moveY = verticalDirection * 300 * dt;
+        const steps = Math.max(1, Math.ceil(Math.max(Math.abs(moveX), Math.abs(moveY)) / 8));
+        for (let step = 0; step < steps; step += 1) {
+          const nextX = Math.max(
+            BOSS_ARENA.left,
+            Math.min(BOSS_ARENA.right - pacman.width, pacman.x + moveX / steps)
+          );
+          if (!overlapsSkullBoss(nextX, pacman.y)) pacman.x = nextX;
+
+          const nextY = Math.max(
+            BOSS_ARENA.top,
+            Math.min(BOSS_ARENA.bottom - pacman.height, pacman.y + moveY / steps)
+          );
+          if (!overlapsSkullBoss(pacman.x, nextY)) pacman.y = nextY;
+        }
+      } else {
+        pacman.x = Math.max(BOSS_ARENA.left, Math.min(
+          BOSS_ARENA.right - pacman.width,
+          pacman.x + horizontalDirection * bossMoveSpeed * dt
+        ));
+        pacman.y = Math.max(
+          BOSS_ARENA.top,
+          Math.min(BOSS_ARENA.bottom - pacman.height, pacman.y + verticalDirection * 300 * dt)
+        );
+      }
       if (horizontalDirection !== 0) pacman.facing = Math.sign(horizontalDirection);
       pacman.vy = 0;
       pacman.grounded = false;
@@ -2152,6 +2417,22 @@
         obstacle.x += (obstacle.bossVx || 0) * dt;
       }
       obstacle.y += (obstacle.vy || 0) * dt;
+      if (obstacle.type === "bossObstacle" && boss.active) {
+        if (obstacle.x < BOSS_ARENA.left) {
+          obstacle.x = BOSS_ARENA.left;
+          obstacle.bossVx = Math.abs(obstacle.bossVx || 0);
+        } else if (obstacle.x + obstacle.width > BOSS_ARENA.right) {
+          obstacle.x = BOSS_ARENA.right - obstacle.width;
+          obstacle.bossVx = -Math.abs(obstacle.bossVx || 0);
+        }
+        if (obstacle.y < BOSS_ARENA.top) {
+          obstacle.y = BOSS_ARENA.top;
+          obstacle.vy = Math.abs(obstacle.vy || 0);
+        } else if (obstacle.y + obstacle.height > BOSS_ARENA.bottom) {
+          obstacle.y = BOSS_ARENA.bottom - obstacle.height;
+          obstacle.vy = -Math.abs(obstacle.vy || 0);
+        }
+      }
       if (obstacle.telegraph > 0) obstacle.telegraph = Math.max(0, obstacle.telegraph - dt);
       if (obstacle.bobAmplitude) {
         obstacle.y = obstacle.baseY + Math.sin(timestamp / 300 + obstacle.phase) * obstacle.bobAmplitude;
@@ -2313,19 +2594,82 @@
     drawGalaxy();
     drawPlanets();
     drawGround();
+    if (boss.active) drawBossArena();
+    if (boss.active && boss.isSkull) drawBoss();
     drawObstacles();
     drawCherries();
     drawLifePickups();
     drawSharkFins();
     drawAmmoPickups();
-    drawBoss();
     drawSharkMerchant();
     drawWeaponImpacts();
     drawBrainProjectiles();
     drawParticles();
     drawSpeedLines();
     drawDashTrail();
+    if (boss.active && !boss.isSkull) drawBoss();
     drawPacman();
+  }
+
+  function drawBossArena() {
+    const arena = BOSS_ARENA;
+    const type = boss.type;
+    const color = type.attackSet === "shadow"
+      ? "#ff3152"
+      : type.attackSet === "cosmic"
+        ? "#b66cff"
+        : type.attackSet === "temporal"
+          ? type.accent
+          : type.attackSet === "blackHole"
+            ? "#ff6a00"
+            : type.accent;
+    const pulse = window.pacmanSettings.reducedAnimations
+      ? .85
+      : .72 + Math.sin(boss.time * 4) * .16;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = pulse;
+    ctx.lineWidth = 6;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = window.pacmanSettings.reducedAnimations ? 8 : 22;
+    ctx.strokeRect(arena.left, arena.top, arena.right - arena.left, arena.bottom - arena.top);
+    ctx.shadowBlur = 0;
+
+    const corner = 18;
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(arena.left, arena.top + corner);
+    ctx.lineTo(arena.left, arena.top);
+    ctx.lineTo(arena.left + corner, arena.top);
+    ctx.moveTo(arena.right - corner, arena.top);
+    ctx.lineTo(arena.right, arena.top);
+    ctx.lineTo(arena.right, arena.top + corner);
+    ctx.moveTo(arena.right, arena.bottom - corner);
+    ctx.lineTo(arena.right, arena.bottom);
+    ctx.lineTo(arena.right - corner, arena.bottom);
+    ctx.moveTo(arena.left + corner, arena.bottom);
+    ctx.lineTo(arena.left, arena.bottom);
+    ctx.lineTo(arena.left, arena.bottom - corner);
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = .28;
+    ctx.lineWidth = 1;
+    for (let x = arena.left + 40; x < arena.right; x += 40) {
+      ctx.beginPath();
+      ctx.moveTo(x, arena.top);
+      ctx.lineTo(x, arena.bottom);
+      ctx.stroke();
+    }
+    for (let y = arena.top + 38; y < arena.bottom; y += 38) {
+      ctx.beginPath();
+      ctx.moveTo(arena.left, y);
+      ctx.lineTo(arena.right, y);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function drawDashTrail() {
@@ -2367,79 +2711,136 @@
       ? .75
       : .75 + Math.sin(performance.now() / 180) * .12;
     ctx.save();
-    ctx.globalAlpha = .4;
+    ctx.globalAlpha = .78;
+    ctx.translate(480, 210);
+    ctx.scale(1.45, 1.45);
+
+    ctx.fillStyle = "#1c0711";
+    ctx.strokeStyle = "#ff3152";
+    ctx.lineWidth = 7;
     ctx.shadowColor = "#ff153c";
-    ctx.shadowBlur = 35;
-    ctx.fillStyle = "#e8ded4";
-    ctx.strokeStyle = "#571b29";
-    ctx.lineWidth = 8;
+    ctx.shadowBlur = 24 * pulse;
     ctx.beginPath();
-    ctx.moveTo(480, 45);
-    ctx.bezierCurveTo(365, 45, 305, 120, 317, 229);
-    ctx.bezierCurveTo(323, 293, 354, 324, 380, 343);
-    ctx.lineTo(392, 382);
-    ctx.lineTo(427, 362);
-    ctx.lineTo(451, 389);
-    ctx.lineTo(480, 365);
-    ctx.lineTo(509, 389);
-    ctx.lineTo(533, 362);
-    ctx.lineTo(568, 382);
-    ctx.lineTo(580, 343);
-    ctx.bezierCurveTo(606, 324, 637, 293, 643, 229);
-    ctx.bezierCurveTo(655, 120, 595, 45, 480, 45);
+    ctx.moveTo(-66, -76);
+    ctx.lineTo(-108, -119);
+    ctx.lineTo(-98, -56);
+    ctx.lineTo(-81, -38);
+    ctx.moveTo(66, -76);
+    ctx.lineTo(108, -119);
+    ctx.lineTo(98, -56);
+    ctx.lineTo(81, -38);
+    ctx.stroke();
+
+    ctx.fillStyle = "#38101d";
+    ctx.strokeStyle = "#ead9c9";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-79, -66);
+    ctx.bezierCurveTo(-88, -125, -36, -139, 0, -117);
+    ctx.bezierCurveTo(36, -139, 88, -125, 79, -66);
+    ctx.lineTo(72, 25);
+    ctx.lineTo(52, 70);
+    ctx.lineTo(40, 104);
+    ctx.lineTo(18, 92);
+    ctx.lineTo(0, 111);
+    ctx.lineTo(-18, 92);
+    ctx.lineTo(-40, 104);
+    ctx.lineTo(-52, 70);
+    ctx.lineTo(-72, 25);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
+    ctx.strokeStyle = "#a74b5b";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-66, -72);
+    ctx.lineTo(-42, -94);
+    ctx.lineTo(-24, -77);
+    ctx.moveTo(66, -72);
+    ctx.lineTo(42, -94);
+    ctx.lineTo(24, -77);
+    ctx.stroke();
+
+    ctx.fillStyle = "#10050d";
+    ctx.strokeStyle = "#ff3152";
+    ctx.lineWidth = 4;
     ctx.shadowColor = "#ff123b";
-    ctx.shadowBlur = 34 * pulse;
-    ctx.fillStyle = "#15070d";
+    ctx.shadowBlur = 30 * pulse;
     ctx.beginPath();
-    ctx.ellipse(412, 213, 48, 60, -.12, 0, Math.PI * 2);
-    ctx.ellipse(548, 213, 48, 60, .12, 0, Math.PI * 2);
+    ctx.ellipse(-42, -20, 34, 43, -.16, 0, Math.PI * 2);
+    ctx.ellipse(42, -20, 34, 43, .16, 0, Math.PI * 2);
     ctx.fill();
-    const leftEyeDirection = Math.atan2(gulagPlayer.y - 213, gulagPlayer.x - 412);
-    const rightEyeDirection = Math.atan2(gulagPlayer.y - 213, gulagPlayer.x - 548);
-    const leftEyeOffsetX = Math.cos(leftEyeDirection) * 15;
-    const leftEyeOffsetY = Math.sin(leftEyeDirection) * 17;
-    const rightEyeOffsetX = Math.cos(rightEyeDirection) * 15;
-    const rightEyeOffsetY = Math.sin(rightEyeDirection) * 17;
-    ctx.fillStyle = "#ff153c";
+    ctx.stroke();
+
+    const leftEyeDirection = Math.atan2(gulagPlayer.y - 181, gulagPlayer.x - 419);
+    const rightEyeDirection = Math.atan2(gulagPlayer.y - 181, gulagPlayer.x - 541);
+    const leftEyeOffsetX = Math.cos(leftEyeDirection) * 8;
+    const leftEyeOffsetY = Math.sin(leftEyeDirection) * 10;
+    const rightEyeOffsetX = Math.cos(rightEyeDirection) * 8;
+    const rightEyeOffsetY = Math.sin(rightEyeDirection) * 10;
+    ctx.fillStyle = "#ff244b";
     ctx.beginPath();
-    ctx.ellipse(416 + leftEyeOffsetX, 214 + leftEyeOffsetY, 10, 27, -.1, 0, Math.PI * 2);
-    ctx.ellipse(544 + rightEyeOffsetX, 214 + rightEyeOffsetY, 10, 27, .1, 0, Math.PI * 2);
+    ctx.ellipse(-42 + leftEyeOffsetX, -20 + leftEyeOffsetY, 11, 25, -.16, 0, Math.PI * 2);
+    ctx.ellipse(42 + rightEyeOffsetX, -20 + rightEyeOffsetY, 11, 25, .16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff1cf";
+    ctx.beginPath();
+    ctx.arc(-42 + leftEyeOffsetX, -22 + leftEyeOffsetY, 4, 0, Math.PI * 2);
+    ctx.arc(42 + rightEyeOffsetX, -22 + rightEyeOffsetY, 4, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.shadowBlur = 0;
-    ctx.fillStyle = "#16070d";
+    ctx.fillStyle = "#11050d";
     ctx.beginPath();
-    ctx.moveTo(480, 248);
-    ctx.lineTo(460, 286);
-    ctx.lineTo(500, 286);
+    ctx.moveTo(0, 5);
+    ctx.lineTo(-15, 34);
+    ctx.lineTo(-4, 39);
+    ctx.lineTo(0, 33);
+    ctx.lineTo(5, 39);
+    ctx.lineTo(15, 34);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "#73535a";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(408, 316);
-    ctx.lineTo(552, 316);
-    ctx.stroke();
-    for (let tooth = 0; tooth < 6; tooth += 1) {
-      const x = 420 + tooth * 24;
-      ctx.beginPath();
-      ctx.moveTo(x, 314);
-      ctx.lineTo(x, 341 + (tooth % 2) * 4);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = "rgba(72, 18, 32, .8)";
+
+    const jawDrop = reducedAnimations ? 0 : Math.sin(animationTime * 5) * 4;
+    ctx.fillStyle = "#10050c";
+    ctx.strokeStyle = "#ead9c9";
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(367, 103);
-    ctx.lineTo(393, 132);
-    ctx.lineTo(382, 157);
-    ctx.moveTo(579, 93);
-    ctx.lineTo(557, 128);
-    ctx.lineTo(573, 151);
+    ctx.moveTo(-55, 48 + jawDrop);
+    ctx.lineTo(55, 48 + jawDrop);
+    ctx.lineTo(46, 91 + jawDrop);
+    ctx.lineTo(22, 104 + jawDrop);
+    ctx.lineTo(0, 91 + jawDrop);
+    ctx.lineTo(-22, 104 + jawDrop);
+    ctx.lineTo(-46, 91 + jawDrop);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    for (let tooth = 0; tooth < 7; tooth += 1) {
+      const x = -39 + tooth * 13;
+      const toothLength = tooth === 0 || tooth === 6 ? 21 : tooth % 2 === 0 ? 13 : 17;
+      ctx.fillStyle = "#fff0d6";
+      ctx.beginPath();
+      ctx.moveTo(x - 5, 50 + jawDrop);
+      ctx.lineTo(x + 5, 50 + jawDrop);
+      ctx.lineTo(x, 50 + toothLength + jawDrop);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = "#ff3152";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-8, -102);
+    ctx.lineTo(2, -79);
+    ctx.lineTo(-8, -63);
+    ctx.moveTo(-63, 24);
+    ctx.lineTo(-50, 37);
+    ctx.lineTo(-59, 52);
+    ctx.moveTo(63, 24);
+    ctx.lineTo(50, 37);
+    ctx.lineTo(59, 52);
     ctx.stroke();
     ctx.restore();
 
@@ -2624,7 +3025,7 @@
   function drawBoss() {
     if (!boss.active) return;
     ctx.save();
-    ctx.globalAlpha = .68;
+    ctx.globalAlpha = boss.isSkull ? .28 : .68;
     if (boss.isSkull) {
       drawSkullBoss();
       ctx.restore();
@@ -2886,11 +3287,39 @@
       boss.x + boss.width / 2,
       boss.y + boss.height / 2 + Math.sin(t * 2.4) * 10 + (design === 12 ? 12 : 0)
     );
-    ctx.scale((design === 12 ? 1.78 : 1.7) * pulse, (design === 12 ? 1.78 : 1.7) * pulse);
+    ctx.scale((design === 12 ? 2.18 : 2.02) * pulse, (design === 12 ? 2.18 : 2.02) * pulse);
     ctx.shadowColor = type.accent;
     ctx.shadowBlur = window.pacmanSettings.reducedAnimations ? 0 : 30;
 
     if (design === 10) {
+      ctx.strokeStyle = "#ff2f52";
+      ctx.lineWidth = 5;
+      ctx.globalAlpha = .55;
+      for (let ring = 0; ring < 3; ring += 1) {
+        ctx.beginPath();
+        ctx.ellipse(0, -12, 118 - ring * 16, 68 - ring * 8, t * (.09 + ring * .04) + ring * .6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = "#050712";
+      ctx.beginPath();
+      ctx.moveTo(-53, -45);
+      ctx.lineTo(-105, -18);
+      ctx.lineTo(-78, 28);
+      ctx.lineTo(-112, 91);
+      ctx.lineTo(-48, 70);
+      ctx.lineTo(-18, 112);
+      ctx.lineTo(0, 74);
+      ctx.lineTo(18, 112);
+      ctx.lineTo(48, 70);
+      ctx.lineTo(112, 91);
+      ctx.lineTo(78, 28);
+      ctx.lineTo(105, -18);
+      ctx.lineTo(53, -45);
+      ctx.closePath();
+      ctx.fill();
+
       ctx.fillStyle = "#090b12";
       ctx.beginPath();
       ctx.moveTo(-38, -30);
@@ -2956,6 +3385,31 @@
       ctx.lineTo(13, 47);
       ctx.stroke();
     } else if (design === 11) {
+      ctx.strokeStyle = type.accent;
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = .72;
+      for (let ring = 0; ring < 4; ring += 1) {
+        ctx.beginPath();
+        ctx.ellipse(0, -31, 92 + ring * 9, 38 + ring * 13, t * (.12 + ring * .025) + ring * .7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = "#25144f";
+      ctx.beginPath();
+      ctx.moveTo(-42, -67);
+      ctx.lineTo(-64, -103);
+      ctx.lineTo(-24, -83);
+      ctx.lineTo(0, -118);
+      ctx.lineTo(24, -83);
+      ctx.lineTo(64, -103);
+      ctx.lineTo(42, -67);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = type.accent;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
       ctx.strokeStyle = type.secondary;
       ctx.lineWidth = 14;
       ctx.lineCap = "round";
@@ -3007,9 +3461,26 @@
       ctx.ellipse(0, -31, 7, 13, 0, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.shadowColor = "#ff4b00";
-      ctx.shadowBlur = window.pacmanSettings.reducedAnimations ? 0 : 44;
-      ctx.fillStyle = "#080606";
+      ctx.save();
+      ctx.shadowColor = type.accent;
+      ctx.shadowBlur = window.pacmanSettings.reducedAnimations ? 0 : 38;
+
+      ctx.strokeStyle = "#ff7a18";
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = .7;
+      for (let ring = 0; ring < 5; ring += 1) {
+        ctx.save();
+        ctx.rotate(t * (.16 + ring * .018) * (ring % 2 ? -1 : 1));
+        ctx.beginPath();
+        ctx.ellipse(0, -40, 108 + ring * 8, 38 + ring * 11, ring * .35, 0, Math.PI * 2);
+        ctx.setLineDash([12, 8 + ring * 2]);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = "#090611";
       ctx.beginPath();
       ctx.moveTo(-44, 5);
       ctx.lineTo(-72, -3);
@@ -3031,7 +3502,7 @@
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = "#8f2d08";
+      ctx.strokeStyle = "#21100a";
       ctx.lineWidth = 18;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -3040,7 +3511,7 @@
       ctx.moveTo(40, 0);
       ctx.quadraticCurveTo(105, 18, 78, 82);
       ctx.stroke();
-      ctx.strokeStyle = "#ff8a00";
+      ctx.strokeStyle = type.accent;
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(-40, 0);
@@ -3062,54 +3533,65 @@
       ctx.lineTo(48, -1);
       ctx.closePath();
       ctx.fill();
-
-      ctx.strokeStyle = "#ff9d00";
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.ellipse(0, -42, 91, 29, -.28, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = "#ff4b00";
-      ctx.lineWidth = 13;
-      ctx.beginPath();
-      ctx.ellipse(0, -42, 79, 21, -.28, Math.PI * .05, Math.PI * .92);
-      ctx.stroke();
-      ctx.strokeStyle = "#ffd166";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, -42, 68, 16, -.28, Math.PI * 1.05, Math.PI * 1.88);
+      ctx.strokeStyle = "#ff7a18";
+      ctx.lineWidth = 3;
       ctx.stroke();
 
-      ctx.fillStyle = "#080606";
+      ctx.save();
+      ctx.translate(0, -42);
+      ctx.rotate(-.25 + t * .18);
+      ctx.shadowColor = "#ff7a18";
+      ctx.shadowBlur = window.pacmanSettings.reducedAnimations ? 0 : 28;
+      ctx.strokeStyle = "#ff7a18";
+      ctx.lineWidth = 9;
       ctx.beginPath();
-      ctx.ellipse(0, -42, 61, 58, 0, 0, Math.PI * 2);
-      ctx.fill();
-      const eventHorizon = ctx.createRadialGradient(0, -42, 28, 0, -42, 60);
+      ctx.ellipse(0, 0, 72, 22, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#ffcf70";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 63, 16, 0, Math.PI * 1.05, Math.PI * 1.92);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.shadowColor = "#ff7a18";
+      ctx.shadowBlur = window.pacmanSettings.reducedAnimations ? 0 : 24;
+      const eventHorizon = ctx.createRadialGradient(0, -42, 4, 0, -42, 59);
       eventHorizon.addColorStop(0, "#000000");
-      eventHorizon.addColorStop(.72, "#080606");
-      eventHorizon.addColorStop(.9, "#7b2708");
-      eventHorizon.addColorStop(1, "#ff6a00");
+      eventHorizon.addColorStop(.72, "#020202");
+      eventHorizon.addColorStop(.88, "#160904");
+      eventHorizon.addColorStop(1, "#b94c08");
       ctx.fillStyle = eventHorizon;
       ctx.beginPath();
-      ctx.ellipse(0, -42, 57, 55, 0, 0, Math.PI * 2);
+      ctx.arc(0, -42, 59, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#ffae32";
-      ctx.lineWidth = 4;
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#000000";
       ctx.beginPath();
-      ctx.ellipse(0, -42, 46, 44, 0, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.arc(0, -42, 39, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ff9d32";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, -42, 55, 15, -.25 + Math.sin(t * .8) * .08, Math.PI * 1.12, Math.PI * 1.9);
       ctx.stroke();
 
-      ctx.fillStyle = "#080606";
+      ctx.fillStyle = "#090611";
       ctx.beginPath();
-      ctx.ellipse(0, -42, 35, 38, 0, 0, Math.PI * 2);
+      ctx.moveTo(-34, -82);
+      ctx.lineTo(-23, -105);
+      ctx.lineTo(-10, -88);
+      ctx.lineTo(0, -116);
+      ctx.lineTo(10, -88);
+      ctx.lineTo(23, -105);
+      ctx.lineTo(34, -82);
+      ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = "#ff7a18";
+      ctx.lineWidth = 3;
+      ctx.stroke();
 
-      ctx.shadowColor = "#ff6a00";
-      ctx.shadowBlur = window.pacmanSettings.reducedAnimations ? 0 : 24;
-      ctx.fillStyle = "#ffae32";
-      ctx.beginPath();
-      ctx.arc(0, -42, 5 + Math.sin(t * 5) * 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#ff6a00";
+      ctx.strokeStyle = "#ff7a18";
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(-28, 21);
@@ -3120,9 +3602,9 @@
       ctx.lineTo(-16, 59);
       ctx.closePath();
       ctx.stroke();
-      ctx.fillStyle = "#100805";
+      ctx.fillStyle = "#090611";
       ctx.fill();
-      ctx.fillStyle = "#ff6a00";
+      ctx.fillStyle = "#ffb14a";
       ctx.beginPath();
       ctx.moveTo(-9, 33);
       ctx.lineTo(0, 42);
@@ -3137,82 +3619,115 @@
   }
 
   function drawSkullBoss() {
-    const t = window.pacmanSettings.reducedAnimations ? 0 : boss.time;
-    const pulse = 1 + Math.sin(t * 4) * .055;
+    const reducedAnimations = window.pacmanSettings.reducedAnimations;
+    const t = reducedAnimations ? 0 : boss.time;
+    const pulse = 1 + Math.sin(t * 3) * .008;
+    const centerX = boss.x + boss.width / 2;
+    const centerY = boss.y + boss.height / 2 + Math.sin(t * 2.4) * 2;
     ctx.save();
-    ctx.translate(boss.x + boss.width / 2, boss.y + boss.height / 2 + Math.sin(t * 2.6) * 12);
-    ctx.scale(1.7 * pulse, 1.7 * pulse);
-    if (!window.pacmanSettings.reducedAnimations && boss.shake > 0) {
-      ctx.translate((Math.random() - .5) * 9 * boss.shake, (Math.random() - .5) * 7 * boss.shake);
+    ctx.imageSmoothingEnabled = true;
+    ctx.translate(centerX, centerY);
+    ctx.scale(SKULL_BOSS_SCALE_X * pulse, SKULL_BOSS_SCALE_Y * pulse);
+    if (!reducedAnimations && boss.shake > 0) {
+      ctx.translate((Math.random() - .5) * 5 * boss.shake, (Math.random() - .5) * 4 * boss.shake);
     }
-    ctx.shadowColor = skullBossType.accent;
-    ctx.shadowBlur = window.pacmanSettings.reducedAnimations
-      ? 0
-      : boss.anger > .2 ? 42 : 28;
-    ctx.fillStyle = skullBossType.secondary;
-    ctx.strokeStyle = "#f2e2d1";
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(-60, -43);
-    ctx.bezierCurveTo(-64, -99, 61, -101, 60, -43);
-    ctx.lineTo(52, 26);
-    ctx.lineTo(34, 61);
-    ctx.lineTo(-34, 61);
-    ctx.lineTo(-52, 26);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
 
-    ctx.fillStyle = "#130910";
-    ctx.beginPath();
-    ctx.ellipse(-26, -23, 19, 25, -.15, 0, Math.PI * 2);
-    ctx.ellipse(26, -23, 19, 25, .15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowColor = "#ff173d";
-    ctx.shadowBlur = window.pacmanSettings.reducedAnimations ? 0 : 25;
-    ctx.fillStyle = "#ff244b";
-    ctx.beginPath();
-    ctx.ellipse(-25, -24, 7, 16, -.15, 0, Math.PI * 2);
-    ctx.ellipse(25, -24, 7, 16, .15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
+    const outline = "#111827";
+    const bone = "#f7f7f2";
+    const shadow = "#d3d8df";
 
-    ctx.fillStyle = "#140910";
-    ctx.beginPath();
-    ctx.moveTo(0, -4);
-    ctx.lineTo(-11, 16);
-    ctx.lineTo(11, 16);
-    ctx.closePath();
-    ctx.fill();
-    const jawDrop = Math.sin(t * 5) * 5;
-    ctx.strokeStyle = "#f2e2d1";
+    ctx.shadowColor = boss.anger > .2 ? "#ff3152" : "#7188a6";
+    ctx.shadowBlur = reducedAnimations ? 0 : boss.anger > .2 ? 16 : 7;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    const skullGradient = ctx.createLinearGradient(-70, -120, 70, 90);
+    skullGradient.addColorStop(0, "#fffefa");
+    skullGradient.addColorStop(.52, bone);
+    skullGradient.addColorStop(1, shadow);
+    ctx.fillStyle = skullGradient;
+    ctx.strokeStyle = outline;
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(-35, 31 + jawDrop);
-    ctx.lineTo(35, 31 + jawDrop);
+    ctx.moveTo(0, -132);
+    ctx.bezierCurveTo(45, -135, 74, -107, 80, -68);
+    ctx.bezierCurveTo(84, -42, 78, -11, 70, 10);
+    ctx.bezierCurveTo(65, 30, 58, 43, 43, 47);
+    ctx.lineTo(31, 98);
+    ctx.lineTo(-31, 98);
+    ctx.lineTo(-43, 47);
+    ctx.bezierCurveTo(-58, 43, -65, 30, -70, 10);
+    ctx.bezierCurveTo(-78, -11, -84, -42, -80, -68);
+    ctx.bezierCurveTo(-74, -107, -45, -135, 0, -132);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
-    for (let tooth = -2; tooth <= 2; tooth += 1) {
-      const x = tooth * 13;
-      ctx.fillStyle = "#f2e2d1";
-      ctx.beginPath();
-      ctx.moveTo(x - 4, 29 + jawDrop);
-      ctx.lineTo(x + 4, 29 + jawDrop);
-      ctx.lineTo(x, 41 + jawDrop);
-      ctx.closePath();
-      ctx.fill();
-    }
 
-    ctx.strokeStyle = skullBossType.accent;
-    ctx.lineWidth = 8;
-    ctx.lineCap = "round";
+    ctx.fillStyle = outline;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(-42, -66);
-    ctx.lineTo(-67, -94);
-    ctx.lineTo(-64, -53);
-    ctx.moveTo(42, -66);
-    ctx.lineTo(67, -94);
-    ctx.lineTo(64, -53);
+    ctx.moveTo(-45, -19);
+    ctx.bezierCurveTo(-61, -15, -63, 5, -55, 22);
+    ctx.bezierCurveTo(-47, 39, -33, 38, -21, 25);
+    ctx.bezierCurveTo(-8, 11, -9, -8, -21, -17);
+    ctx.bezierCurveTo(-28, -22, -38, -22, -45, -19);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(45, -19);
+    ctx.bezierCurveTo(61, -15, 63, 5, 55, 22);
+    ctx.bezierCurveTo(47, 39, 33, 38, 21, 25);
+    ctx.bezierCurveTo(8, 11, 9, -8, 21, -17);
+    ctx.bezierCurveTo(28, -22, 38, -22, 45, -19);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#5b0010";
+    ctx.beginPath();
+    ctx.ellipse(-35, 3, 12, 21, -.18, 0, Math.PI * 2);
+    ctx.ellipse(35, 3, 12, 21, .18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ff244b";
+    ctx.beginPath();
+    ctx.ellipse(-35, 3, 8, 16, -.18, 0, Math.PI * 2);
+    ctx.ellipse(35, 3, 8, 16, .18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ff6978";
+    ctx.beginPath();
+    ctx.ellipse(-38, -2, 3, 6, -.18, 0, Math.PI * 2);
+    ctx.ellipse(32, -2, 3, 6, .18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = shadow;
+    ctx.beginPath();
+    ctx.moveTo(0, 26);
+    ctx.bezierCurveTo(-8, 26, -16, 37, -16, 45);
+    ctx.bezierCurveTo(-16, 53, -7, 56, 0, 56);
+    ctx.bezierCurveTo(7, 56, 16, 53, 16, 45);
+    ctx.bezierCurveTo(16, 37, 8, 26, 0, 26);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#b5bdc8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-16, 66);
+    ctx.lineTo(-16, 91);
+    ctx.moveTo(-5, 65);
+    ctx.lineTo(-5, 94);
+    ctx.moveTo(5, 65);
+    ctx.lineTo(5, 94);
+    ctx.moveTo(16, 66);
+    ctx.lineTo(16, 91);
+    ctx.stroke();
+
     ctx.restore();
   }
 
@@ -3536,7 +4051,147 @@
     ctx.restore();
   }
 
+  function drawPacmanUfoBack(stableSprites, duckProgress) {
+    const time = stableSprites ? 0 : performance.now() / 1000;
+    const beamPulse = (stableSprites ? .22 : .17 + (Math.sin(time * 7) + 1) * .045) * (1 - duckProgress);
+    if (beamPulse > .01) {
+      ctx.save();
+      ctx.globalAlpha = beamPulse;
+      ctx.fillStyle = "#ffb84d";
+      ctx.beginPath();
+      ctx.moveTo(-15, 11);
+      ctx.lineTo(15, 11);
+      ctx.lineTo(31, 58);
+      ctx.lineTo(-31, 58);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const dome = ctx.createLinearGradient(0, -53, 0, 4);
+    dome.addColorStop(0, "#fff0b0");
+    dome.addColorStop(.55, "#ffbd55");
+    dome.addColorStop(1, "rgba(255, 142, 65, .76)");
+    ctx.save();
+    ctx.shadowColor = "#ff9d42";
+    ctx.shadowBlur = stableSprites ? 5 : 12;
+    ctx.fillStyle = dome;
+    ctx.strokeStyle = "#684026";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-36, -8);
+    ctx.arc(0, -8, 36, Math.PI, Math.PI * 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(255,255,255,.62)";
+    ctx.beginPath();
+    ctx.ellipse(-11, -34, 15, 4, -.48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPacmanUfoFront(stableSprites) {
+    const time = stableSprites ? 0 : performance.now() / 1000;
+    const glow = stableSprites ? 7 : 9 + Math.sin(time * 8) * 3;
+    ctx.save();
+    ctx.shadowColor = "#9c60ff";
+    ctx.shadowBlur = glow;
+    const saucer = ctx.createLinearGradient(0, -10, 0, 18);
+    saucer.addColorStop(0, "#f5eaff");
+    saucer.addColorStop(.35, "#b985ff");
+    saucer.addColorStop(1, "#7044bb");
+    ctx.fillStyle = saucer;
+    ctx.strokeStyle = "#30204e";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-45, 0);
+    ctx.quadraticCurveTo(-52, -10, -31, -11);
+    ctx.quadraticCurveTo(0, -18, 31, -11);
+    ctx.quadraticCurveTo(52, -10, 45, 0);
+    ctx.quadraticCurveTo(31, 15, 0, 16);
+    ctx.quadraticCurveTo(-31, 15, -45, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(255,255,255,.72)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, -2, 45, 10, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+
+    for (let windowIndex = 0; windowIndex < 4; windowIndex += 1) {
+      const x = -30 + windowIndex * 20;
+      const light = stableSprites ? .8 : .55 + (Math.sin(time * 8 + windowIndex * 1.7) + 1) * .2;
+      ctx.globalAlpha = light;
+      ctx.fillStyle = "#ffd166";
+      ctx.strokeStyle = "#684026";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(x, 1, 4.5, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.globalAlpha = .8;
+    ctx.fillStyle = "#f4feff";
+    ctx.beginPath();
+    ctx.ellipse(0, 16, 23, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawPacman() {
+    if (boss.active) {
+      const stableSprites = window.pacmanSettings.reducedAnimations || window.pacmanSettings.mobileModeEnabled;
+      const centerX = pacman.x + pacman.width / 2;
+      const centerY = pacman.y + pacman.height / 2;
+      const hitPulse = pacman.hitTimer > 0
+        ? (stableSprites ? .65 : .65 + Math.abs(Math.sin(performance.now() * .018)) * .35)
+        : 1;
+      const pulse = stableSprites ? 1 : 1 + Math.sin(performance.now() / 190) * .025;
+      ctx.save();
+      setCanvasLogicalTransform();
+      ctx.translate(centerX, centerY);
+      ctx.scale(pulse, pulse);
+      ctx.globalAlpha = hitPulse;
+      ctx.shadowColor = "#65a8ff";
+      ctx.shadowBlur = stableSprites ? 10 : 18;
+      ctx.fillStyle = pacman.hitTimer > 0 ? "#dfeeff" : "#52a4ff";
+      ctx.beginPath();
+      ctx.moveTo(0, pacman.height * .30);
+      ctx.bezierCurveTo(
+        -pacman.width * .11, pacman.height * .21,
+        -pacman.width * .48, pacman.height * .04,
+        -pacman.width * .48, -pacman.height * .18
+      );
+      ctx.bezierCurveTo(
+        -pacman.width * .48, -pacman.height * .43,
+        -pacman.width * .14, -pacman.height * .48,
+        0, -pacman.height * .20
+      );
+      ctx.bezierCurveTo(
+        pacman.width * .14, -pacman.height * .48,
+        pacman.width * .48, -pacman.height * .43,
+        pacman.width * .48, -pacman.height * .18
+      );
+      ctx.bezierCurveTo(
+        pacman.width * .48, pacman.height * .04,
+        pacman.width * .11, pacman.height * .21,
+        0, pacman.height * .30
+      );
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(220, 238, 255, .78)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
     const isActive = state === "running";
     const stableSprites = window.pacmanSettings.reducedAnimations || window.pacmanSettings.mobileModeEnabled;
     const running = pacman.grounded && isActive && !stableSprites ? Math.sin(pacman.runFrame) : 0;
@@ -3562,19 +4217,28 @@
     ctx.globalCompositeOperation = "source-over";
     ctx.filter = "none";
     ctx.translate(centerX, centerY);
-    if (boss.active) ctx.scale(BOSS_PACMAN_SCALE, BOSS_PACMAN_SCALE);
+    const duckProgress = pacman.duckProgress;
+    ctx.translate(0, 9 * duckProgress);
+    const skullPlayerScale = boss.isSkull
+      ? SKULL_BOSS_PACMAN_SCALE / BOSS_PACMAN_SCALE
+      : 1;
+    ctx.scale(skullPlayerScale, skullPlayerScale);
+    const vehicleScale = 1 - .32 * duckProgress;
+    ctx.scale(vehicleScale, vehicleScale);
+    drawPacmanUfoBack(stableSprites, duckProgress);
     if (pacman.facing < 0) {
       ctx.scale(-1, 1);
     }
-    if (pacman.ducking) {
-      ctx.translate(0, 20);
-      ctx.scale(1.38, .7);
-    } else if (!pacman.grounded) {
-      ctx.translate(0, -10);
-      ctx.scale(1.22, 1.42);
-    } else {
-      ctx.scale(1, 1);
-    }
+    ctx.save();
+    ctx.scale(boss.active ? .95 : .84, boss.active ? .95 : .84);
+    const baseOffsetY = pacman.grounded ? 0 : -10;
+    const baseScaleX = pacman.grounded ? 1 : 1.22;
+    const baseScaleY = pacman.grounded ? 1 : 1.42;
+    ctx.translate(0, -13 + baseOffsetY + 20 * duckProgress);
+    ctx.scale(
+      baseScaleX + (1.38 - baseScaleX) * duckProgress,
+      baseScaleY + (.7 - baseScaleY) * duckProgress
+    );
 
     ctx.save();
     if (damageIntensity > 0 && !stableSprites) {
@@ -3631,7 +4295,8 @@
     ctx.arc(11, -19, 1.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-
+    ctx.restore();
+    drawPacmanUfoFront(stableSprites);
     ctx.restore();
   }
 
@@ -3641,8 +4306,11 @@
     const glow = variant?.glow || "#ff8b7e";
     const stableSprites = window.pacmanSettings.reducedAnimations || window.pacmanSettings.mobileModeEnabled;
     const activeMotion = state === "running" && !stableSprites;
-    const bob = activeMotion ? Math.sin(performance.now() / 125 + obstacle.x * .035) * 2 : 0;
-    const sway = activeMotion ? Math.sin(performance.now() / 230 + obstacle.x * .02) * .035 : 0;
+    const time = performance.now() / 1000 + obstacle.x * .01;
+    const bob = activeMotion ? Math.sin(time * 8) * 4 : 0;
+    const sway = activeMotion ? Math.sin(time * 3.8) * .07 : 0;
+    const squash = activeMotion ? Math.sin(time * 7) * .045 : 0;
+    const gaze = activeMotion ? Math.sin(time * 2.2) * 1.4 : 0;
     const gradientKey = `${glow}|${color}|${width}|${height}`;
     let gradient = ghostGradientCache.get(gradientKey);
     if (!gradient) {
@@ -3657,7 +4325,7 @@
     ctx.save();
     ctx.translate(obstacle.x + width / 2, obstacle.y + height / 2 + bob);
     ctx.rotate(sway);
-    ctx.scale(1 + sway * .35, 1 - Math.abs(sway) * .25);
+    ctx.scale(1 + squash, 1 - squash * .7);
     ctx.translate(-width / 2, -height / 2);
     ctx.shadowColor = color;
     ctx.shadowBlur = stableSprites ? 0 : 16;
@@ -3688,13 +4356,13 @@
     ctx.fill();
     ctx.fillStyle = "#17213b";
     ctx.beginPath();
-    ctx.ellipse(width * .34, height * .45, width * .065, height * .1, 0, 0, Math.PI * 2);
-    ctx.ellipse(width * .65, height * .45, width * .065, height * .1, 0, 0, Math.PI * 2);
+    ctx.ellipse(width * .34 + gaze, height * .45, width * .065, height * .1, 0, 0, Math.PI * 2);
+    ctx.ellipse(width * .65 + gaze, height * .45, width * .065, height * .1, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.arc(width * .35, height * .42, Math.max(1, width * .025), 0, Math.PI * 2);
-    ctx.arc(width * .66, height * .42, Math.max(1, width * .025), 0, Math.PI * 2);
+    ctx.arc(width * .35 + gaze, height * .42, Math.max(1, width * .025), 0, Math.PI * 2);
+    ctx.arc(width * .66 + gaze, height * .42, Math.max(1, width * .025), 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "rgba(255,255,255,.35)";
@@ -3708,7 +4376,10 @@
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(width * .39, height * .66);
-    ctx.quadraticCurveTo(width * .5, height * .73, width * .61, height * .66);
+    ctx.quadraticCurveTo(
+      width * .5, height * (.73 + (activeMotion ? Math.sin(time * 8) * .035 : 0)),
+      width * .61, height * .66
+    );
     ctx.stroke();
     ctx.restore();
   }
@@ -3717,15 +4388,19 @@
     if (!obstacle.showDuckHint) return;
 
     const x = obstacle.x + obstacle.width / 2;
-    const y = obstacle.y - 18;
+    const stableSprites = window.pacmanSettings.reducedAnimations || window.pacmanSettings.mobileModeEnabled;
+    const time = stableSprites ? 0 : performance.now() / 1000 + obstacle.x * .01;
+    const pulse = stableSprites ? 1 : .9 + (Math.sin(time * 7) + 1) * .1;
+    const y = obstacle.y - 18 - (stableSprites ? 0 : Math.sin(time * 5) * 3);
 
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.PI);
-    ctx.shadowColor = "rgba(70, 215, 255, .95)";
+    ctx.scale(pulse, pulse);
+    ctx.shadowColor = "rgba(255, 184, 77, .95)";
     ctx.shadowBlur = 18;
-    ctx.strokeStyle = "#dff6ff";
-    ctx.fillStyle = "#46d7ff";
+    ctx.strokeStyle = "#fff0b0";
+    ctx.fillStyle = "#ffb84d";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(0, -16);
@@ -3802,15 +4477,21 @@
     for (const obstacle of obstacles) {
       if (obstacle.type === "ship") {
         drawDuckHint(obstacle);
+        const stableSprites = window.pacmanSettings.reducedAnimations || window.pacmanSettings.mobileModeEnabled;
+        const time = stableSprites ? 0 : performance.now() / 1000 + obstacle.x * .015;
+        const bob = stableSprites ? 0 : Math.sin(time * 5.5) * 4;
+        const tilt = stableSprites ? 0 : Math.sin(time * 2.8) * .045;
         ctx.save();
-        ctx.translate(obstacle.x, obstacle.y);
+        ctx.translate(obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height / 2 + bob);
+        ctx.rotate(tilt);
+        ctx.translate(-obstacle.width / 2, -obstacle.height / 2);
         const shipColor = obstacle.variant?.color || colors.coral;
         const shipGlow = obstacle.variant?.glow || "#ff8b7e";
         const shipLengthBoost = 1.08;
         const shipHeightBoost = 1.85;
 
         ctx.shadowColor = shipColor;
-        ctx.shadowBlur = 18;
+        ctx.shadowBlur = stableSprites ? 8 : 15 + Math.sin(time * 8) * 5;
         ctx.fillStyle = shipColor;
         ctx.beginPath();
         ctx.moveTo(obstacle.width * .12 * shipLengthBoost, obstacle.height * .7 * shipHeightBoost);
@@ -3851,10 +4532,6 @@
         ctx.lineTo(obstacle.width * .82 * shipLengthBoost, obstacle.height * .7 * shipHeightBoost);
         ctx.stroke();
 
-        ctx.fillStyle = "#ffd43b";
-        ctx.beginPath();
-        ctx.arc(obstacle.width * .5 * shipLengthBoost, obstacle.height * .78 * shipHeightBoost, obstacle.width * .08, 0, Math.PI * 2);
-        ctx.fill();
         ctx.restore();
         continue;
       }
@@ -3960,6 +4637,34 @@
           ctx.beginPath();
           ctx.arc(obstacle.width / 2, obstacle.height / 2, 3, 0, Math.PI * 2);
           ctx.fill();
+        } else if (hazardStyle === "temporal") {
+          ctx.rotate(obstacle.angle || 0);
+          if (obstacle.telegraph > 0) {
+            ctx.globalAlpha = .58;
+            ctx.strokeStyle = "#ffd19a";
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.arc(obstacle.width / 2, obstacle.height / 2, obstacle.width * .85, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.fillStyle = "#090611";
+          ctx.beginPath();
+          ctx.arc(obstacle.width / 2, obstacle.height / 2, obstacle.width * .42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ff7a18";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(obstacle.width / 2, obstacle.height / 2, obstacle.width * .48, -.2, Math.PI * 1.55);
+          ctx.stroke();
+          ctx.strokeStyle = "#ffe0b5";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(obstacle.width / 2, obstacle.height / 2);
+          ctx.lineTo(obstacle.width * .68, obstacle.height * .32);
+          ctx.moveTo(obstacle.width / 2, obstacle.height / 2);
+          ctx.lineTo(obstacle.width * .35, obstacle.height * .38);
+          ctx.stroke();
         } else if (hazardStyle === "blackHole") {
           ctx.rotate(obstacle.angle || 0);
           if (obstacle.telegraph > 0) {
@@ -4308,7 +5013,47 @@
   gamePauseButton.addEventListener("click", togglePause);
   document.getElementById("resumeButton").addEventListener("click", togglePause);
   document.getElementById("pauseRestartButton").addEventListener("click", startGame);
-  document.getElementById("shopContinueButton").addEventListener("click", closeSharkShop);
+  shopContinueButton.addEventListener("click", closeSharkShop);
+
+  testAccess.open = testListMode;
+  bossTypes.forEach((type, index) => {
+    const link = document.createElement("a");
+    link.className = "test-boss-button";
+    link.href = `?prueba=jefe-${index}`;
+    link.textContent = type.name;
+    testBossList.append(link);
+  });
+
+  const previewParam = new URLSearchParams(window.location.search).get("jefe");
+  const directBossMatch = /^jefe-(\d+)$/.exec(testParam || "");
+  const previewIndex = directBossMatch
+    ? Number(directBossMatch[1])
+    : previewParam === "eclipse"
+      ? 10
+      : previewParam === "arconte"
+        ? 11
+        : 12;
+  if (bossPreviewMode) {
+    const selectedBoss = bossTypes[previewIndex];
+    if (testParam === "gulag" || selectedBoss) {
+      startGame(true);
+      if (testParam === "gulag") {
+        activateSkullBoss();
+      } else {
+        activateBoss(false, true, selectedBoss);
+      }
+      bossStatus.textContent = "MODO DE PRUEBA";
+      testReturnLink.hidden = false;
+    }
+  }
+
+  if (shopTestMode) {
+    testMode = true;
+    coins = 100;
+    shopContinueButton.textContent = "VOLVER A PRUEBAS";
+    openSharkShop();
+  }
+
   for (const shopItemButton of shopItemButtons) {
     shopItemButton.addEventListener("click", () => purchaseShopItem(shopItemButton.dataset.shopItem));
   }
@@ -4372,6 +5117,8 @@
   window.addEventListener("pacman-boss-track-ready", event => {
     if (!boss.active || event.detail.mode !== boss.type.musicMode) return;
     bossMusicError = false;
+    bossNextAttackAt = window.pacmanAudio.getNextBossAttackTime();
+    bossObstacleTimer = bossNextAttackAt - window.pacmanAudio.getCurrentTrackTime();
     bossStatus.textContent = "ESQUIVA HASTA QUE TERMINE LA CANCIÓN";
   });
   window.addEventListener("blur", () => {

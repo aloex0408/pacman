@@ -7,7 +7,7 @@
     bossEclipse: { source: "Crown_of_Clockwork.mp3", bpm: 120, attackBeats: 8 },
     bossCosmic: { source: "The_Weight_of_a_Promise.mp3", bpm: 120, attackBeats: 8 },
     bossBlackHole: { source: "The_Last_Defiance.mp3", bpm: 120, attackBeats: 8 },
-    bossSkull: { source: "Sovereign_of_Iron.mp3", bpm: 120, attackBeats: 6 },
+    bossSkull: { source: "Sovereign_of_Iron.mp3", bpm: 120, attackBeats: 10 },
     gulag: { source: "Watch_as_all_the_pixels_fall.mp3" },
     shop: { source: "Three_Pennies_and_a_Wish.mp3" }
   };
@@ -172,12 +172,16 @@
     return activeTrack ? activeTrack.duration : 0;
   }
 
-  function getNextBossAttackTime() {
+  function getBossAttackInterval() {
     const config = musicTracks[currentMode];
     if (!config || !config.bpm || !config.attackBeats) {
       throw new Error(`Boss music timing is not configured for mode: ${currentMode}`);
     }
-    const attackInterval = 60 / config.bpm * config.attackBeats;
+    return 60 / config.bpm * config.attackBeats;
+  }
+
+  function getNextBossAttackTime() {
+    const attackInterval = getBossAttackInterval();
     return (Math.floor(getCurrentTrackTime() / attackInterval) + 1) * attackInterval;
   }
 
@@ -296,6 +300,7 @@
     startBossTrack,
     getCurrentTrackTime,
     getCurrentTrackDuration,
+    getBossAttackInterval,
     getNextBossAttackTime,
     pause,
     resume,
