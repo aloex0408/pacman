@@ -1078,11 +1078,11 @@ kbd {
 }
 
 .boss-panel[data-tier="skull"] {
-  border-color: #ff3152;
-  background: linear-gradient(145deg, rgba(54, 10, 18, .96), rgba(17, 8, 12, .97));
+  border-color: #d5c7b5;
+  background: linear-gradient(145deg, rgba(44, 41, 39, .96), rgba(17, 17, 18, .97));
   box-shadow:
-    0 0 18px rgba(255, 49, 82, .42),
-    0 0 36px rgba(180, 20, 48, .24),
+    0 0 18px rgba(234, 217, 201, .32),
+    0 0 36px rgba(185, 170, 154, .2),
     6px 6px 0 rgba(16, 24, 40, .3);
 }
 
@@ -1217,7 +1217,7 @@ kbd {
 .combat-arena[data-tier="gulag"] { border-color: #d5c7b5; box-shadow: inset 0 0 26px rgba(234, 217, 201, .08), 0 0 18px rgba(234, 217, 201, .35); }
 .combat-arena[data-tier="gulag"] span { background: #d5c7b5; color: #17151a; }
 .combat-arena[data-tier="skull"] { border-color: transparent; background: transparent; box-shadow: none; }
-.combat-arena[data-tier="skull"] span { background: #ff3152; color: #fff; }
+.combat-arena[data-tier="skull"] span { background: #d5c7b5; color: #17151a; }
 
 .boss-intro-status {
   display: inline-block !important;

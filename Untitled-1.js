@@ -1863,7 +1863,7 @@
     gulagDisplayedSecond = Math.ceil(gulagTime);
     gulagSpawnTimer = .45;
     gulagAttackCount = 0;
-    gulagPlayer = { x: WIDTH / 2, y: 300 };
+    gulagPlayer = { x: WIDTH / 2 + 140, y: 300 };
     resetGulagJoystick();
     gulagBones = [];
     gulagBeams = [];
@@ -2614,15 +2614,17 @@
   function drawBossArena() {
     const arena = BOSS_ARENA;
     const type = boss.type;
-    const color = type.attackSet === "shadow"
-      ? "#ff3152"
-      : type.attackSet === "cosmic"
-        ? "#b66cff"
-        : type.attackSet === "temporal"
-          ? type.accent
-          : type.attackSet === "blackHole"
-            ? "#ff6a00"
-            : type.accent;
+    const color = boss.isSkull
+      ? "#d5c7b5"
+      : type.attackSet === "shadow"
+        ? "#ff3152"
+        : type.attackSet === "cosmic"
+          ? "#b66cff"
+          : type.attackSet === "temporal"
+            ? type.accent
+            : type.attackSet === "blackHole"
+              ? "#ff6a00"
+              : type.accent;
     const pulse = window.pacmanSettings.reducedAnimations
       ? .85
       : .72 + Math.sin(boss.time * 4) * .16;
@@ -2696,6 +2698,167 @@
     ctx.globalAlpha = 1;
   }
 
+  function drawSkullArtwork({
+    centerX,
+    centerY,
+    scaleX,
+    scaleY,
+    time,
+    reducedAnimations,
+    eyeTarget,
+    angry = false
+  }) {
+    const jawOffset = reducedAnimations ? 0 : Math.sin(time * 4) * 2;
+    const lookX = eyeTarget
+      ? Math.max(-7, Math.min(7, (eyeTarget.x - centerX) / scaleX * .035))
+      : 0;
+    const lookY = eyeTarget
+      ? Math.max(-6, Math.min(6, (eyeTarget.y - centerY) / scaleY * .025))
+      : 0;
+
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.scale(scaleX, scaleY);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.shadowColor = angry ? "#b79b70" : "#ead9c9";
+    ctx.shadowBlur = reducedAnimations ? 0 : angry ? 18 : 12;
+
+    const boneGradient = ctx.createLinearGradient(-100, -130, 100, 130);
+    boneGradient.addColorStop(0, "#fff4dc");
+    boneGradient.addColorStop(.48, "#e8d8c2");
+    boneGradient.addColorStop(1, "#ad9d8b");
+
+    ctx.fillStyle = boneGradient;
+    ctx.strokeStyle = "#342d2a";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, -135);
+    ctx.bezierCurveTo(64, -138, 106, -99, 110, -49);
+    ctx.bezierCurveTo(115, -12, 98, 18, 83, 39);
+    ctx.lineTo(66, 54);
+    ctx.lineTo(48, 47);
+    ctx.lineTo(28, 57);
+    ctx.lineTo(0, 51);
+    ctx.lineTo(-28, 57);
+    ctx.lineTo(-48, 47);
+    ctx.lineTo(-66, 54);
+    ctx.lineTo(-83, 39);
+    ctx.bezierCurveTo(-98, 18, -115, -12, -110, -49);
+    ctx.bezierCurveTo(-106, -99, -64, -138, 0, -135);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#a18d76";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, -120);
+    ctx.lineTo(-5, -98);
+    ctx.lineTo(6, -84);
+    ctx.moveTo(-92, -15);
+    ctx.quadraticCurveTo(-79, 2, -68, 11);
+    ctx.moveTo(92, -15);
+    ctx.quadraticCurveTo(79, 2, 68, 11);
+    ctx.stroke();
+
+    ctx.fillStyle = "#211e20";
+    ctx.strokeStyle = "#746457";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(-45, -43, 36, 43, -.12, 0, Math.PI * 2);
+    ctx.ellipse(45, -43, 36, 43, .12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#c7a978";
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(-45 + lookX, -43 + lookY, 2.5, 0, Math.PI * 2);
+    ctx.arc(45 + lookX, -43 + lookY, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#211e20";
+    ctx.beginPath();
+    ctx.moveTo(0, -3);
+    ctx.lineTo(-15, 27);
+    ctx.lineTo(-5, 34);
+    ctx.lineTo(0, 29);
+    ctx.lineTo(5, 34);
+    ctx.lineTo(15, 27);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "#9c8973";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-73, 4);
+    ctx.quadraticCurveTo(-58, 15, -45, 28);
+    ctx.moveTo(73, 4);
+    ctx.quadraticCurveTo(58, 15, 45, 28);
+    ctx.stroke();
+
+    ctx.fillStyle = boneGradient;
+    ctx.strokeStyle = "#342d2a";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-68, 35 + jawOffset);
+    ctx.lineTo(-57, 86 + jawOffset);
+    ctx.quadraticCurveTo(-51, 112 + jawOffset, -24, 117 + jawOffset);
+    ctx.lineTo(0, 132 + jawOffset);
+    ctx.lineTo(24, 117 + jawOffset);
+    ctx.quadraticCurveTo(51, 112 + jawOffset, 57, 86 + jawOffset);
+    ctx.lineTo(68, 35 + jawOffset);
+    ctx.lineTo(48, 50 + jawOffset);
+    ctx.lineTo(36, 94 + jawOffset);
+    ctx.lineTo(0, 105 + jawOffset);
+    ctx.lineTo(-36, 94 + jawOffset);
+    ctx.lineTo(-48, 50 + jawOffset);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#211e20";
+    ctx.beginPath();
+    ctx.moveTo(-49, 51 + jawOffset);
+    ctx.lineTo(49, 51 + jawOffset);
+    ctx.quadraticCurveTo(45, 91 + jawOffset, 0, 101 + jawOffset);
+    ctx.quadraticCurveTo(-45, 91 + jawOffset, -38, 88 + jawOffset);
+    ctx.closePath();
+    ctx.fill();
+
+    for (let tooth = 0; tooth < 7; tooth += 1) {
+      const x = -39 + tooth * 13;
+      const width = tooth === 0 || tooth === 6 ? 9 : 10;
+      const height = tooth === 1 || tooth === 5 ? 21 : 18;
+      ctx.fillStyle = "#fff3d8";
+      ctx.beginPath();
+      ctx.moveTo(x - width / 2, 51 + jawOffset);
+      ctx.lineTo(x + width / 2, 51 + jawOffset);
+      ctx.lineTo(x + width / 2, 51 + height - 4 + jawOffset);
+      ctx.quadraticCurveTo(x + width / 2, 51 + height + jawOffset, x, 51 + height + jawOffset);
+      ctx.quadraticCurveTo(x - width / 2, 51 + height + jawOffset, x - width / 2, 51 + height - 4 + jawOffset);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    for (let tooth = 0; tooth < 5; tooth += 1) {
+      const x = -30 + tooth * 15;
+      ctx.fillStyle = "#d4c3a9";
+      ctx.beginPath();
+      ctx.moveTo(x - 5, 84 + jawOffset);
+      ctx.lineTo(x + 5, 84 + jawOffset);
+      ctx.lineTo(x + 5, 92 + jawOffset);
+      ctx.quadraticCurveTo(x + 5, 97 + jawOffset, x, 97 + jawOffset);
+      ctx.quadraticCurveTo(x - 5, 97 + jawOffset, x - 5, 92 + jawOffset);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawGulag() {
     const reducedAnimations = window.pacmanSettings.reducedAnimations;
     const animationTime = reducedAnimations ? 0 : performance.now() / 1000;
@@ -2707,165 +2870,17 @@
     ctx.fillStyle = gulagBackdropGradient;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-    const pulse = reducedAnimations
-      ? .75
-      : .75 + Math.sin(performance.now() / 180) * .12;
-    ctx.save();
+    const pulse = reducedAnimations ? .85 : .85 + Math.sin(performance.now() / 180) * .08;
     ctx.globalAlpha = .98;
-    ctx.translate(480, 245);
-    ctx.scale(1.3, 1.3);
-
-    ctx.fillStyle = "#d8cbb8";
-    ctx.strokeStyle = "#302a2c";
-    ctx.lineWidth = 7;
-    ctx.shadowColor = "#e8d8c2";
-    ctx.shadowBlur = 14 * pulse;
-    ctx.beginPath();
-    ctx.moveTo(-66, -76);
-    ctx.lineTo(-108, -119);
-    ctx.lineTo(-98, -56);
-    ctx.lineTo(-81, -38);
-    ctx.moveTo(66, -76);
-    ctx.lineTo(108, -119);
-    ctx.lineTo(98, -56);
-    ctx.lineTo(81, -38);
-    ctx.stroke();
-
-    ctx.fillStyle = "#d5c7b5";
-    ctx.strokeStyle = "#302a2c";
-    ctx.lineWidth = 6;
-    ctx.shadowColor = "#e8d8c2";
-    ctx.shadowBlur = 14 * pulse;
-    ctx.beginPath();
-    ctx.moveTo(-79, -66);
-    ctx.bezierCurveTo(-88, -125, -36, -139, 0, -117);
-    ctx.bezierCurveTo(36, -139, 88, -125, 79, -66);
-    ctx.lineTo(72, 25);
-    ctx.lineTo(52, 70);
-    ctx.lineTo(40, 104);
-    ctx.lineTo(18, 92);
-    ctx.lineTo(0, 111);
-    ctx.lineTo(-18, 92);
-    ctx.lineTo(-40, 104);
-    ctx.lineTo(-52, 70);
-    ctx.lineTo(-72, 25);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = "#8b7c76";
-    ctx.lineWidth = 4;
-    ctx.shadowBlur = 0;
-    ctx.beginPath();
-    ctx.moveTo(-66, -72);
-    ctx.lineTo(-42, -94);
-    ctx.lineTo(-24, -77);
-    ctx.moveTo(66, -72);
-    ctx.lineTo(42, -94);
-    ctx.lineTo(24, -77);
-    ctx.stroke();
-
-    ctx.strokeStyle = "#8b7c76";
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.moveTo(-79, -66);
-    ctx.quadraticCurveTo(-94, -42, -72, 5);
-    ctx.moveTo(79, -66);
-    ctx.quadraticCurveTo(94, -42, 72, 5);
-    ctx.stroke();
-
-    ctx.strokeStyle = "#8b7c76";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(-55, -58);
-    ctx.lineTo(-38, -40);
-    ctx.lineTo(-52, -20);
-    ctx.moveTo(55, -58);
-    ctx.lineTo(38, -40);
-    ctx.lineTo(52, -20);
-    ctx.stroke();
-
-    ctx.fillStyle = "#17151a";
-    ctx.strokeStyle = "#63575a";
-    ctx.lineWidth = 4;
-    ctx.shadowColor = "#ead9c9";
-    ctx.shadowBlur = 12 * pulse;
-    ctx.beginPath();
-    ctx.ellipse(-42, -20, 34, 43, -.16, 0, Math.PI * 2);
-    ctx.ellipse(42, -20, 34, 43, .16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    const leftEyeDirection = Math.atan2(gulagPlayer.y - 219, gulagPlayer.x - 425);
-    const rightEyeDirection = Math.atan2(gulagPlayer.y - 219, gulagPlayer.x - 535);
-    const leftEyeOffsetX = Math.cos(leftEyeDirection) * 8;
-    const leftEyeOffsetY = Math.sin(leftEyeDirection) * 10;
-    const rightEyeOffsetX = Math.cos(rightEyeDirection) * 8;
-    const rightEyeOffsetY = Math.sin(rightEyeDirection) * 10;
-    ctx.fillStyle = "#d9c8a9";
-    ctx.beginPath();
-    ctx.ellipse(-42 + leftEyeOffsetX, -20 + leftEyeOffsetY, 11, 25, -.16, 0, Math.PI * 2);
-    ctx.ellipse(42 + rightEyeOffsetX, -20 + rightEyeOffsetY, 11, 25, .16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#fff5dc";
-    ctx.beginPath();
-    ctx.arc(-42 + leftEyeOffsetX, -22 + leftEyeOffsetY, 4, 0, Math.PI * 2);
-    ctx.arc(42 + rightEyeOffsetX, -22 + rightEyeOffsetY, 4, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#17151a";
-    ctx.beginPath();
-    ctx.moveTo(0, 5);
-    ctx.lineTo(-15, 34);
-    ctx.lineTo(-4, 39);
-    ctx.lineTo(0, 33);
-    ctx.lineTo(5, 39);
-    ctx.lineTo(15, 34);
-    ctx.closePath();
-    ctx.fill();
-
-    const jawDrop = reducedAnimations ? 0 : Math.sin(animationTime * 5) * 4;
-    ctx.fillStyle = "#241f22";
-    ctx.strokeStyle = "#8b7c76";
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(-55, 48 + jawDrop);
-    ctx.lineTo(55, 48 + jawDrop);
-    ctx.lineTo(46, 91 + jawDrop);
-    ctx.lineTo(22, 104 + jawDrop);
-    ctx.lineTo(0, 91 + jawDrop);
-    ctx.lineTo(-22, 104 + jawDrop);
-    ctx.lineTo(-46, 91 + jawDrop);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    for (let tooth = 0; tooth < 7; tooth += 1) {
-      const x = -39 + tooth * 13;
-      const toothLength = tooth === 0 || tooth === 6 ? 21 : tooth % 2 === 0 ? 13 : 17;
-      ctx.fillStyle = "#fff0d6";
-      ctx.beginPath();
-      ctx.moveTo(x - 5, 50 + jawDrop);
-      ctx.lineTo(x + 5, 50 + jawDrop);
-      ctx.lineTo(x, 50 + toothLength + jawDrop);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    ctx.strokeStyle = "#8b7c76";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-8, -102);
-    ctx.lineTo(2, -79);
-    ctx.lineTo(-8, -63);
-    ctx.moveTo(-63, 24);
-    ctx.lineTo(-50, 37);
-    ctx.lineTo(-59, 52);
-    ctx.moveTo(63, 24);
-    ctx.lineTo(50, 37);
-    ctx.lineTo(59, 52);
-    ctx.stroke();
-    ctx.restore();
+    drawSkullArtwork({
+      centerX: 480,
+      centerY: 260,
+      scaleX: 1.3,
+      scaleY: 1.3,
+      time: animationTime,
+      reducedAnimations,
+      eyeTarget: gulagPlayer
+    });
 
     ctx.fillStyle = "rgba(5, 4, 8, .2)";
     ctx.fillRect(300, 125, 360, 230);
@@ -3048,7 +3063,7 @@
   function drawBoss() {
     if (!boss.active) return;
     ctx.save();
-    ctx.globalAlpha = boss.isSkull ? .28 : .68;
+    ctx.globalAlpha = boss.isSkull ? 1 : .68;
     if (boss.isSkull) {
       drawSkullBoss();
       ctx.restore();
@@ -3647,131 +3662,21 @@
     const pulse = 1 + Math.sin(t * 3) * .008;
     const centerX = boss.x + boss.width / 2;
     const centerY = boss.y + boss.height / 2 + Math.sin(t * 2.4) * 2;
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.translate(centerX, centerY);
-    ctx.scale(SKULL_BOSS_SCALE_X * pulse, SKULL_BOSS_SCALE_Y * pulse);
-    if (!reducedAnimations && boss.shake > 0) {
-      ctx.translate((Math.random() - .5) * 5 * boss.shake, (Math.random() - .5) * 4 * boss.shake);
-    }
-
-    const outline = "#302a2c";
-    const bone = "#ead9c9";
-    const shadow = "#b9aa9a";
-
-    ctx.shadowColor = boss.anger > .2 ? "#ff3152" : "#ead9c9";
-    ctx.shadowBlur = reducedAnimations ? 0 : boss.anger > .2 ? 22 : 14;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-
-    ctx.fillStyle = bone;
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.moveTo(-66, -76);
-    ctx.lineTo(-108, -119);
-    ctx.lineTo(-98, -56);
-    ctx.lineTo(-81, -38);
-    ctx.moveTo(66, -76);
-    ctx.lineTo(108, -119);
-    ctx.lineTo(98, -56);
-    ctx.lineTo(81, -38);
-    ctx.stroke();
-
-    ctx.fillStyle = bone;
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(-79, -66);
-    ctx.bezierCurveTo(-88, -125, -36, -139, 0, -117);
-    ctx.bezierCurveTo(36, -139, 88, -125, 79, -66);
-    ctx.lineTo(72, 25);
-    ctx.lineTo(52, 70);
-    ctx.lineTo(40, 104);
-    ctx.lineTo(18, 92);
-    ctx.lineTo(0, 111);
-    ctx.lineTo(-18, 92);
-    ctx.lineTo(-40, 104);
-    ctx.lineTo(-52, 70);
-    ctx.lineTo(-72, 25);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = shadow;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(-66, -72);
-    ctx.lineTo(-42, -94);
-    ctx.lineTo(-24, -77);
-    ctx.moveTo(66, -72);
-    ctx.lineTo(42, -94);
-    ctx.lineTo(24, -77);
-    ctx.stroke();
-
-    ctx.fillStyle = "#17151a";
-    ctx.strokeStyle = "#63575a";
-    ctx.lineWidth = 4;
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.ellipse(-42, -20, 34, 43, -.16, 0, Math.PI * 2);
-    ctx.ellipse(42, -20, 34, 43, .16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = "#d9c8a9";
-    ctx.beginPath();
-    ctx.ellipse(-42, -20, 11, 25, -.16, 0, Math.PI * 2);
-    ctx.ellipse(42, -20, 11, 25, .16, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#fff5dc";
-    ctx.beginPath();
-    ctx.arc(-42, -22, 4, 0, Math.PI * 2);
-    ctx.arc(42, -22, 4, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#17151a";
-    ctx.beginPath();
-    ctx.moveTo(0, 5);
-    ctx.lineTo(-15, 34);
-    ctx.lineTo(-4, 39);
-    ctx.lineTo(0, 33);
-    ctx.lineTo(5, 39);
-    ctx.lineTo(15, 34);
-    ctx.closePath();
-    ctx.fill();
-
-    const jawDrop = reducedAnimations ? 0 : Math.sin(t * 5) * 4;
-    ctx.fillStyle = "#211c1e";
-    ctx.strokeStyle = bone;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(-55, 48 + jawDrop);
-    ctx.lineTo(55, 48 + jawDrop);
-    ctx.lineTo(46, 91 + jawDrop);
-    ctx.lineTo(22, 104 + jawDrop);
-    ctx.lineTo(0, 91 + jawDrop);
-    ctx.lineTo(-22, 104 + jawDrop);
-    ctx.lineTo(-46, 91 + jawDrop);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    for (let tooth = 0; tooth < 7; tooth += 1) {
-      const x = -39 + tooth * 13;
-      const toothLength = tooth === 0 || tooth === 6 ? 21 : tooth % 2 === 0 ? 13 : 17;
-      ctx.fillStyle = "#fff0d6";
-      ctx.beginPath();
-      ctx.moveTo(x - 5, 50 + jawDrop);
-      ctx.lineTo(x + 5, 50 + jawDrop);
-      ctx.lineTo(x, 50 + toothLength + jawDrop);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    ctx.restore();
+    const shakeX = !reducedAnimations && boss.shake > 0
+      ? (Math.random() - .5) * 5 * boss.shake
+      : 0;
+    const shakeY = !reducedAnimations && boss.shake > 0
+      ? (Math.random() - .5) * 4 * boss.shake
+      : 0;
+    drawSkullArtwork({
+      centerX: centerX + shakeX,
+      centerY: centerY + shakeY,
+      scaleX: SKULL_BOSS_SCALE_X * pulse,
+      scaleY: SKULL_BOSS_SCALE_Y * pulse,
+      time: t,
+      reducedAnimations,
+      angry: boss.anger > .2
+    });
   }
 
   function drawWeaponImpacts() {
