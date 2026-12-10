@@ -3655,101 +3655,121 @@
       ctx.translate((Math.random() - .5) * 5 * boss.shake, (Math.random() - .5) * 4 * boss.shake);
     }
 
-    const outline = "#111827";
-    const bone = "#f7f7f2";
-    const shadow = "#d3d8df";
+    const outline = "#ff3152";
+    const bone = "#ead9c9";
+    const shadow = "#38101d";
 
-    ctx.shadowColor = boss.anger > .2 ? "#ff3152" : "#7188a6";
-    ctx.shadowBlur = reducedAnimations ? 0 : boss.anger > .2 ? 16 : 7;
+    ctx.shadowColor = "#ff153c";
+    ctx.shadowBlur = reducedAnimations ? 0 : boss.anger > .2 ? 30 : 22;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    const skullGradient = ctx.createLinearGradient(-70, -120, 70, 90);
-    skullGradient.addColorStop(0, "#fffefa");
-    skullGradient.addColorStop(.52, bone);
-    skullGradient.addColorStop(1, shadow);
-    ctx.fillStyle = skullGradient;
+    ctx.fillStyle = shadow;
     ctx.strokeStyle = outline;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-66, -76);
+    ctx.lineTo(-108, -119);
+    ctx.lineTo(-98, -56);
+    ctx.lineTo(-81, -38);
+    ctx.moveTo(66, -76);
+    ctx.lineTo(108, -119);
+    ctx.lineTo(98, -56);
+    ctx.lineTo(81, -38);
+    ctx.stroke();
+
+    ctx.fillStyle = "#291019";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(-79, -66);
+    ctx.bezierCurveTo(-88, -125, -36, -139, 0, -117);
+    ctx.bezierCurveTo(36, -139, 88, -125, 79, -66);
+    ctx.lineTo(72, 25);
+    ctx.lineTo(52, 70);
+    ctx.lineTo(40, 104);
+    ctx.lineTo(18, 92);
+    ctx.lineTo(0, 111);
+    ctx.lineTo(-18, 92);
+    ctx.lineTo(-40, 104);
+    ctx.lineTo(-52, 70);
+    ctx.lineTo(-72, 25);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = bone;
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(0, -132);
-    ctx.bezierCurveTo(45, -135, 74, -107, 80, -68);
-    ctx.bezierCurveTo(84, -42, 78, -11, 70, 10);
-    ctx.bezierCurveTo(65, 30, 58, 43, 43, 47);
-    ctx.lineTo(31, 98);
-    ctx.lineTo(-31, 98);
-    ctx.lineTo(-43, 47);
-    ctx.bezierCurveTo(-58, 43, -65, 30, -70, 10);
-    ctx.bezierCurveTo(-78, -11, -84, -42, -80, -68);
-    ctx.bezierCurveTo(-74, -107, -45, -135, 0, -132);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-66, -72);
+    ctx.lineTo(-42, -94);
+    ctx.lineTo(-24, -77);
+    ctx.moveTo(66, -72);
+    ctx.lineTo(42, -94);
+    ctx.lineTo(24, -77);
     ctx.stroke();
 
-    ctx.fillStyle = outline;
+    ctx.fillStyle = "#10050d";
     ctx.strokeStyle = outline;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 4;
+    ctx.shadowBlur = 30;
     ctx.beginPath();
-    ctx.moveTo(-45, -19);
-    ctx.bezierCurveTo(-61, -15, -63, 5, -55, 22);
-    ctx.bezierCurveTo(-47, 39, -33, 38, -21, 25);
-    ctx.bezierCurveTo(-8, 11, -9, -8, -21, -17);
-    ctx.bezierCurveTo(-28, -22, -38, -22, -45, -19);
-    ctx.closePath();
+    ctx.ellipse(-42, -20, 34, 43, -.16, 0, Math.PI * 2);
+    ctx.ellipse(42, -20, 34, 43, .16, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(45, -19);
-    ctx.bezierCurveTo(61, -15, 63, 5, 55, 22);
-    ctx.bezierCurveTo(47, 39, 33, 38, 21, 25);
-    ctx.bezierCurveTo(8, 11, 9, -8, 21, -17);
-    ctx.bezierCurveTo(28, -22, 38, -22, 45, -19);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = "#5b0010";
-    ctx.beginPath();
-    ctx.ellipse(-35, 3, 12, 21, -.18, 0, Math.PI * 2);
-    ctx.ellipse(35, 3, 12, 21, .18, 0, Math.PI * 2);
-    ctx.fill();
 
     ctx.fillStyle = "#ff244b";
     ctx.beginPath();
-    ctx.ellipse(-35, 3, 8, 16, -.18, 0, Math.PI * 2);
-    ctx.ellipse(35, 3, 8, 16, .18, 0, Math.PI * 2);
+    ctx.ellipse(-42, -20, 11, 25, -.16, 0, Math.PI * 2);
+    ctx.ellipse(42, -20, 11, 25, .16, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#ff6978";
+    ctx.fillStyle = "#fff1cf";
     ctx.beginPath();
-    ctx.ellipse(-38, -2, 3, 6, -.18, 0, Math.PI * 2);
-    ctx.ellipse(32, -2, 3, 6, .18, 0, Math.PI * 2);
+    ctx.arc(-42, -22, 4, 0, Math.PI * 2);
+    ctx.arc(42, -22, 4, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = shadow;
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#10050c";
     ctx.beginPath();
-    ctx.moveTo(0, 26);
-    ctx.bezierCurveTo(-8, 26, -16, 37, -16, 45);
-    ctx.bezierCurveTo(-16, 53, -7, 56, 0, 56);
-    ctx.bezierCurveTo(7, 56, 16, 53, 16, 45);
-    ctx.bezierCurveTo(16, 37, 8, 26, 0, 26);
+    ctx.moveTo(0, 5);
+    ctx.lineTo(-15, 34);
+    ctx.lineTo(-4, 39);
+    ctx.lineTo(0, 33);
+    ctx.lineTo(5, 39);
+    ctx.lineTo(15, 34);
+    ctx.closePath();
+    ctx.fill();
+
+    const jawDrop = reducedAnimations ? 0 : Math.sin(t * 5) * 4;
+    ctx.fillStyle = "#160812";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-55, 48 + jawDrop);
+    ctx.lineTo(55, 48 + jawDrop);
+    ctx.lineTo(46, 91 + jawDrop);
+    ctx.lineTo(22, 104 + jawDrop);
+    ctx.lineTo(0, 91 + jawDrop);
+    ctx.lineTo(-22, 104 + jawDrop);
+    ctx.lineTo(-46, 91 + jawDrop);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    ctx.strokeStyle = "#b5bdc8";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-16, 66);
-    ctx.lineTo(-16, 91);
-    ctx.moveTo(-5, 65);
-    ctx.lineTo(-5, 94);
-    ctx.moveTo(5, 65);
-    ctx.lineTo(5, 94);
-    ctx.moveTo(16, 66);
-    ctx.lineTo(16, 91);
-    ctx.stroke();
+    for (let tooth = 0; tooth < 7; tooth += 1) {
+      const x = -39 + tooth * 13;
+      const toothLength = tooth === 0 || tooth === 6 ? 21 : tooth % 2 === 0 ? 13 : 17;
+      ctx.fillStyle = "#fff0d6";
+      ctx.beginPath();
+      ctx.moveTo(x - 5, 50 + jawDrop);
+      ctx.lineTo(x + 5, 50 + jawDrop);
+      ctx.lineTo(x, 50 + toothLength + jawDrop);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     ctx.restore();
   }
