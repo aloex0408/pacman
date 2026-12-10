@@ -2713,7 +2713,7 @@
     ctx.save();
     ctx.globalAlpha = .78;
     ctx.translate(480, 210);
-    ctx.scale(1.45, 1.45);
+    ctx.scale(1.55, 1.55);
 
     ctx.fillStyle = "#1c0711";
     ctx.strokeStyle = "#ff3152";
@@ -2731,9 +2731,11 @@
     ctx.lineTo(81, -38);
     ctx.stroke();
 
-    ctx.fillStyle = "#38101d";
-    ctx.strokeStyle = "#ead9c9";
-    ctx.lineWidth = 5;
+    ctx.fillStyle = "#291019";
+    ctx.strokeStyle = "#ff3152";
+    ctx.lineWidth = 6;
+    ctx.shadowColor = "#ff153c";
+    ctx.shadowBlur = 18 * pulse;
     ctx.beginPath();
     ctx.moveTo(-79, -66);
     ctx.bezierCurveTo(-88, -125, -36, -139, 0, -117);
@@ -2751,8 +2753,9 @@
     ctx.fill();
     ctx.stroke();
 
-    ctx.strokeStyle = "#a74b5b";
-    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#c9bcc1";
+    ctx.lineWidth = 4;
+    ctx.shadowBlur = 0;
     ctx.beginPath();
     ctx.moveTo(-66, -72);
     ctx.lineTo(-42, -94);
@@ -2760,6 +2763,26 @@
     ctx.moveTo(66, -72);
     ctx.lineTo(42, -94);
     ctx.lineTo(24, -77);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#ff3152";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-79, -66);
+    ctx.quadraticCurveTo(-94, -42, -72, 5);
+    ctx.moveTo(79, -66);
+    ctx.quadraticCurveTo(94, -42, 72, 5);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#ff3152";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-55, -58);
+    ctx.lineTo(-38, -40);
+    ctx.lineTo(-52, -20);
+    ctx.moveTo(55, -58);
+    ctx.lineTo(38, -40);
+    ctx.lineTo(52, -20);
     ctx.stroke();
 
     ctx.fillStyle = "#10050d";
@@ -2803,8 +2826,8 @@
     ctx.fill();
 
     const jawDrop = reducedAnimations ? 0 : Math.sin(animationTime * 5) * 4;
-    ctx.fillStyle = "#10050c";
-    ctx.strokeStyle = "#ead9c9";
+    ctx.fillStyle = "#160812";
+    ctx.strokeStyle = "#ff3152";
     ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(-55, 48 + jawDrop);
