@@ -2772,11 +2772,25 @@
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#c7a978";
+    ctx.fillStyle = "#f5c84c";
+    ctx.shadowColor = "#f5c84c";
+    ctx.shadowBlur = reducedAnimations ? 0 : 13;
+    ctx.beginPath();
+    ctx.ellipse(-45 + lookX, -43 + lookY, 8, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(45 + lookX, -43 + lookY, 8, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#342d22";
     ctx.shadowBlur = 0;
     ctx.beginPath();
-    ctx.arc(-45 + lookX, -43 + lookY, 2.5, 0, Math.PI * 2);
-    ctx.arc(45 + lookX, -43 + lookY, 2.5, 0, Math.PI * 2);
+    ctx.ellipse(-45 + lookX, -43 + lookY, 2.5, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(45 + lookX, -43 + lookY, 2.5, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fff4dc";
+    ctx.beginPath();
+    ctx.arc(-47 + lookX, -47 + lookY, 2, 0, Math.PI * 2);
+    ctx.arc(43 + lookX, -47 + lookY, 2, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.shadowBlur = 0;
@@ -2872,7 +2886,7 @@
 
     const pulse = reducedAnimations ? .85 : .85 + Math.sin(performance.now() / 180) * .08;
     ctx.save();
-    ctx.globalAlpha = .18;
+    ctx.globalAlpha = .15;
     drawSkullArtwork({
       centerX: 480,
       centerY: 260,
