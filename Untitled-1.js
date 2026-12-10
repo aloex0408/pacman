@@ -67,20 +67,20 @@
         "ABANICO ÓSEO · ESQUIVA CON TIEMPO"
       ]
       : boss.type.attackSet === "shadow"
-      ? ["CORTES UMBRÍOS · CAMBIA DE CARRIL", "LÁTIGOS DE SOMBRA · MUÉVETE", "JUICIO ROJO · DASH PARA ESCAPAR", "ABANICO UMBRÍO · CRUZA LOS PROYECTILES"]
+        ? ["CORTES UMBRÍOS · CAMBIA DE CARRIL", "LÁTIGOS DE SOMBRA · MUÉVETE", "JUICIO ROJO · DASH PARA ESCAPAR", "ABANICO UMBRÍO · CRUZA LOS PROYECTILES"]
       : boss.type.attackSet === "cosmic"
         ? ["PULSO ESTELAR · BUSCA UN HUECO", "ÓRBITAS VIOLETAS · CRUZA EL PATRÓN", "LLUVIA CÓSMICA · NO TE DETENGAS", "ABANICO CÓSMICO · CAMBIA DE ALTURA"]
         : boss.type.attackSet === "temporal"
-          ? ["GOLPE GRAVITATORIO · CAMBIA EL MOMENTO", "ANILLO TEMPORAL · ROMPE LA ÓRBITA", "REWIND ABISMAL · DASH AL PASADO", "RELOJ CERO · CRUZA EL RIFT"]
-        : boss.type.attackSet === "blackHole"
-          ? ["MAREA GRAVITATORIA · ALÉJATE", "ANILLO DE EVENTOS · ROMPE LA ÓRBITA", "COLAPSO · DASH AL CARRIL SEGURO", "ABANICO ABISMAL · SIGUE EN MOVIMIENTO"]
-          : [
-      "RÁFAGA DE HUESOS · CAMBIA DE ALTURA",
-      "LLUVIA DE HUESOS · BUSCA UN HUECO",
-      "RAYOS · QUEDA UN CARRIL SEGURO",
-      "HUESOS TELEDIRIGIDOS · MANTENTE EN MOVIMIENTO",
-      "ABANICO ÓSEO · CAMBIA DE ALTURA"
-          ];
+          ? ["TIEMPO LENTO · BUSCA UN HUECO", "ANILLO DE SEGUNDOS · ROMPE LA ÓRBITA", "REBOBINADO · CAMBIA DE ALTURA", "ABANICO CRONAL · GUARDA EL DASH"]
+          : boss.type.attackSet === "blackHole"
+            ? ["MAREA GRAVITATORIA · ALÉJATE", "ANILLO DE EVENTOS · ROMPE LA ÓRBITA", "COLAPSO · DASH AL CARRIL SEGURO", "ABANICO ABISMAL · SIGUE EN MOVIMIENTO"]
+            : [
+              "RÁFAGA DE HUESOS · CAMBIA DE ALTURA",
+              "LLUVIA DE HUESOS · BUSCA UN HUECO",
+              "RAYOS · QUEDA UN CARRIL SEGURO",
+              "HUESOS TELEDIRIGIDOS · MANTENTE EN MOVIMIENTO",
+              "ABANICO ÓSEO · CAMBIA DE ALTURA"
+            ];
     setTextIfChanged(bossAttackHint, `SIGUIENTE: ${patterns[skullAttackCount % patterns.length]}`);
   }
 
@@ -269,9 +269,9 @@
     { name: "ESPECTRO GALÁCTICO", primary: "#7c5cff", secondary: "#29205f", accent: "#46d7ff", attackLabel: "PATRÓN ÓSEO", musicMode: "boss" }
   ];
   const loreBossTypes = [
-    { name: "CABALLERO DEL ECLIPSE", primary: "#293044", secondary: "#10121b", accent: "#ff2f52", attackLabel: "JUICIO UMBRÍO", attackSet: "shadow", musicMode: "bossEclipse", mainBoss: true, lore: "El verdugo de la última aurora. Lleva puesta la noche y desafía a todo aquel que aún vea." },
+    { name: "CRONARCA DEL TIEMPO", primary: "#2463a5", secondary: "#050914", accent: "#53d8ff", attackLabel: "DISTORSIÓN CRONAL", attackSet: "temporal", musicMode: "bossEclipse", mainBoss: true, lore: "Guardián de los segundos perdidos. Detiene el instante y rebobina cada movimiento." },
     { name: "ARCONTE VIOLETA · EMPERADOR", primary: "#a66bff", secondary: "#442078", accent: "#f0d7ff", attackLabel: "PULSO ESTELAR", attackSet: "cosmic", musicMode: "bossCosmic", mainBoss: true, lore: "El soberano que dobla galaxias con una mirada. Los mundos son sus soldados." },
-    { name: "SINGULARIDAD · CABALLERO AGUJERO NEGRO", primary: "#17100c", secondary: "#050505", accent: "#ff7a18", attackLabel: "COLAPSO TEMPORAL", attackSet: "temporal", musicMode: "bossBlackHole", mainBoss: true, lore: "Guardián condenado a recorrer cada segundo posible. Su agujero negro devora el tiempo antes que la luz." }
+    { name: "SINGULARIDAD · CABALLERO AGUJERO NEGRO", primary: "#17100c", secondary: "#050505", accent: "#ff7a18", attackLabel: "COLAPSO GRAVITATORIO", attackSet: "blackHole", musicMode: "bossBlackHole", mainBoss: true, lore: "Su agujero negro devora la luz y arrastra todo hacia su horizonte." }
   ];
   const bossTypes = [...legacyBossTypes, ...loreBossTypes];
   let undefeatedBossTypes = [...bossTypes];
@@ -973,11 +973,13 @@
     boss.type = typeOverride || getNextBossType();
     combatArena.dataset.tier = boss.type.attackSet === "temporal"
       ? "temporal"
-      : boss.type.attackSet === "shadow"
-        ? "shadow"
-        : boss.type.attackSet === "cosmic"
-          ? "cosmic"
-          : "gulag";
+      : boss.type.attackSet === "blackHole"
+        ? "blackHole"
+        : boss.type.attackSet === "shadow"
+          ? "shadow"
+          : boss.type.attackSet === "cosmic"
+            ? "cosmic"
+            : "gulag";
     bossMusicError = false;
     window.pacmanAudio.startBossTrack(boss.type.musicMode);
     bossNextAttackAt = window.pacmanAudio.getNextBossAttackTime();
@@ -1166,7 +1168,7 @@
       height,
       vy,
       life: 3,
-      telegraph: style === "skullBeam" ? 1.05 : .45,
+      telegraph: style === "skullBeam" ? 1.05 : .65,
       bobAmplitude,
       phase,
       passed: false
@@ -1194,7 +1196,7 @@
     const enraged = Number.isFinite(musicDuration) &&
       musicDuration > 0 &&
       window.pacmanAudio.getCurrentTrackTime() >= musicDuration * .6;
-    const speedMultiplier = enraged && !boss.isSkull ? 1.25 : 1;
+    const speedMultiplier = .82;
     const pattern = (skullAttackCount - 1) % 4;
     if (boss.isSkull) {
       boss.anger = 1;
@@ -1215,13 +1217,13 @@
             y: 145 + lane * 75,
             width: 34,
             height: 24,
-            bossVx: -330 * speedMultiplier,
+            bossVx: -280 * speedMultiplier,
             vy: lane === 1 ? 0 : (lane === 0 ? 70 : -70),
             life: 3.2,
-            telegraph: .45,
+            telegraph: .7,
             passed: false
           }) - 1];
-          makeBossHazardHome(hazard, 330 * speedMultiplier, .45);
+          makeBossHazardHome(hazard, 280 * speedMultiplier, .7);
         }
       } else if (pattern === 1) {
         for (const x of [365, 595]) {
@@ -1229,7 +1231,7 @@
           obstacles[obstacles.length - 1].telegraph = .95;
         }
       } else if (pattern === 2) {
-        for (const angleOffset of [-.38, -.19, 0, .19, .38]) {
+        for (const angleOffset of [-.28, 0, .28]) {
           const originX = boss.x + 25;
           const originY = boss.y + 155;
           const targetAngle = Math.atan2(
@@ -1243,21 +1245,21 @@
             y: originY,
             width: 30,
             height: 22,
-            bossVx: Math.cos(targetAngle) * 295 * speedMultiplier,
-            vy: Math.sin(targetAngle) * 295 * speedMultiplier,
+            bossVx: Math.cos(targetAngle) * 245 * speedMultiplier,
+            vy: Math.sin(targetAngle) * 245 * speedMultiplier,
             life: 3,
-            telegraph: .5,
+            telegraph: .75,
             passed: false
           }) - 1];
           hazard.bossHoming = true;
-          hazard.bossHomingSpeed = 295 * speedMultiplier;
+          hazard.bossHomingSpeed = 245 * speedMultiplier;
         }
       } else {
         spawnBossFanAttack(startX, boss.y + 155, "shadow", speedMultiplier);
       }
     } else if (boss.type.attackSet === "cosmic") {
       if (pattern === 0 || pattern === 2) {
-        const count = pattern === 0 ? 10 : 14;
+        const count = pattern === 0 ? 8 : 10;
         const phase = pattern === 0 ? 0 : Math.PI / count;
         for (let index = 0; index < count; index += 1) {
           const angle = index * Math.PI * 2 / count + phase;
@@ -1268,20 +1270,20 @@
             y: boss.y + 170,
             width: 24,
             height: 24,
-            bossVx: Math.cos(angle) * 230 * speedMultiplier,
-            vy: Math.sin(angle) * 230 * speedMultiplier,
+            bossVx: Math.cos(angle) * 200 * speedMultiplier,
+            vy: Math.sin(angle) * 200 * speedMultiplier,
             life: 3.4,
-            telegraph: .55,
+            telegraph: .75,
             passed: false
           }) - 1];
           hazard.angle = angle;
         }
       } else if (pattern === 1) {
-        const safeLane = Math.max(1, Math.min(7, Math.floor(
+        const safeLane = Math.max(0, Math.min(7, Math.floor(
           (pacman.x + pacman.width / 2) / (WIDTH / 8)
         )));
         for (let lane = 0; lane < 8; lane += 1) {
-          if (lane === safeLane) continue;
+          if (Math.abs(lane - safeLane) <= 1) continue;
           const hazard = obstacles[obstacles.push({
             type: "bossObstacle",
             bossStyle: "cosmic",
@@ -1290,9 +1292,9 @@
             width: 25,
             height: 25,
             bossVx: 0,
-            vy: 245 * speedMultiplier,
+            vy: 205 * speedMultiplier,
             life: 3.5,
-            telegraph: .7,
+            telegraph: .9,
             passed: false
           }) - 1];
           hazard.angle = Math.PI / 2;
@@ -1301,10 +1303,9 @@
         spawnBossFanAttack(startX, boss.y + 170, "cosmic", speedMultiplier);
       }
     } else if (boss.type.attackSet === "temporal") {
-      boss.gravityTimer = pattern === 0 ? 1.2 : 0;
+      boss.gravityTimer = pattern === 0 ? .9 : 0;
       if (pattern === 0) {
-        for (let lane = 0; lane < 7; lane += 1) {
-          if (lane === 3) continue;
+        for (const lane of [0, 1, 5, 6]) {
           const y = BOSS_ARENA.top + 22 + lane * 29;
           const fromLeft = lane % 2 === 0;
           const hazard = obstacles[obstacles.push({
@@ -1314,30 +1315,30 @@
             y,
             width: 28,
             height: 28,
-            bossVx: (fromLeft ? 1 : -1) * 280 * speedMultiplier,
+            bossVx: (fromLeft ? 1 : -1) * 210 * speedMultiplier,
             vy: lane === 3 ? 0 : (lane < 3 ? 35 : -35),
             life: 3.4,
-            telegraph: .55,
+            telegraph: .8,
             passed: false,
             angle: lane * Math.PI / 6
           }) - 1];
           hazard.angle = lane * Math.PI / 6;
         }
       } else if (pattern === 1) {
-        for (let index = 0; index < 10; index += 1) {
-          const angle = index * Math.PI * 2 / 10 + boss.time * .3;
+        for (let index = 0; index < 8; index += 1) {
+          const angle = index * Math.PI * 2 / 8 + boss.time * .3;
           const radius = 82;
           const hazard = obstacles[obstacles.push({
             type: "bossObstacle",
             bossStyle: "temporal",
             x: (BOSS_ARENA.left + BOSS_ARENA.right) / 2 + Math.cos(angle) * radius - 14,
             y: (BOSS_ARENA.top + BOSS_ARENA.bottom) / 2 + Math.sin(angle) * radius - 14,
-            width: 28,
-            height: 28,
-            bossVx: -Math.sin(angle) * 190 * speedMultiplier,
-            vy: Math.cos(angle) * 190 * speedMultiplier,
+            width: 26,
+            height: 26,
+            bossVx: -Math.sin(angle) * 150 * speedMultiplier,
+            vy: Math.cos(angle) * 150 * speedMultiplier,
             life: 3.8,
-            telegraph: .7,
+            telegraph: .9,
             passed: false,
             angle
           }) - 1];
@@ -1345,8 +1346,8 @@
       } else if (pattern === 2) {
         const targetX = pacman.x + pacman.width / 2;
         const targetY = pacman.y + pacman.height / 2;
-        for (let index = 0; index < 6; index += 1) {
-          const angle = index * Math.PI * 2 / 6;
+        for (let index = 0; index < 4; index += 1) {
+          const angle = index * Math.PI * 2 / 4;
           const originX = (BOSS_ARENA.left + BOSS_ARENA.right) / 2 + Math.cos(angle) * 105;
           const originY = (BOSS_ARENA.top + BOSS_ARENA.bottom) / 2 + Math.sin(angle) * 75;
           const projectileAngle = Math.atan2(targetY - originY, targetX - originX);
@@ -1357,10 +1358,10 @@
             y: originY,
             width: 26,
             height: 26,
-            bossVx: Math.cos(projectileAngle) * 300 * speedMultiplier,
-            vy: Math.sin(projectileAngle) * 300 * speedMultiplier,
+            bossVx: Math.cos(projectileAngle) * 230 * speedMultiplier,
+            vy: Math.sin(projectileAngle) * 230 * speedMultiplier,
             life: 3,
-            telegraph: .75,
+            telegraph: .95,
             passed: false,
             angle: projectileAngle
           });
@@ -1370,9 +1371,9 @@
       }
     } else if (boss.type.attackSet === "blackHole") {
       if (pattern === 0) {
-        boss.gravityTimer = 2.4;
-        for (let index = 0; index < 12; index += 1) {
-          const angle = index * Math.PI / 6;
+        boss.gravityTimer = 1.5;
+        for (let index = 0; index < 8; index += 1) {
+          const angle = index * Math.PI / 4;
           const hazard = obstacles[obstacles.push({
             type: "bossObstacle",
             bossStyle: "blackHole",
@@ -1380,10 +1381,10 @@
             y: boss.y + 165,
             width: 34,
             height: 34,
-            bossVx: Math.cos(angle) * 205 * speedMultiplier,
-            vy: Math.sin(angle) * 205 * speedMultiplier,
+            bossVx: Math.cos(angle) * 170 * speedMultiplier,
+            vy: Math.sin(angle) * 170 * speedMultiplier,
             life: 3.6,
-            telegraph: .65,
+            telegraph: .85,
             passed: false
           }) - 1];
           hazard.angle = angle;
@@ -1395,11 +1396,11 @@
         for (let lane = 0; lane < 8; lane += 1) {
           if (Math.abs(lane - targetLane) <= 1) continue;
           spawnBossHazard(lane * WIDTH / 8, 118, 34, groundY - 118, "skullBeam");
-          obstacles[obstacles.length - 1].telegraph = 1.05;
+          obstacles[obstacles.length - 1].telegraph = 1.2;
         }
       } else if (pattern === 2) {
-        for (let index = 0; index < 9; index += 1) {
-          const angle = index * Math.PI * 2 / 9;
+        for (let index = 0; index < 6; index += 1) {
+          const angle = index * Math.PI * 2 / 6;
           const hazard = obstacles[obstacles.push({
             type: "bossObstacle",
             bossStyle: "blackHole",
@@ -1407,10 +1408,10 @@
             y: boss.y + 165 + Math.sin(angle) * 88,
             width: 28,
             height: 28,
-            bossVx: -Math.cos(angle) * 255 * speedMultiplier,
-            vy: -Math.sin(angle) * 255 * speedMultiplier,
+            bossVx: -Math.cos(angle) * 210 * speedMultiplier,
+            vy: -Math.sin(angle) * 210 * speedMultiplier,
             life: 3.2,
-            telegraph: .7,
+            telegraph: .9,
             passed: false
           }) - 1];
           hazard.angle = angle + Math.PI;
@@ -1426,11 +1427,11 @@
         const originY = boss.y + 155;
         const targetX = pacman.x + pacman.width / 2;
         const targetY = pacman.y + pacman.height / 2;
-        const count = enraged ? 7 : 5;
+        const count = 3;
         const baseAngle = Math.atan2(targetY - originY, targetX - originX);
         for (let index = 0; index < count; index += 1) {
-          const angle = baseAngle + (index - (count - 1) / 2) * (enraged ? .2 : .27);
-          const projectileSpeed = 260 * speedMultiplier;
+          const angle = baseAngle + (index - (count - 1) / 2) * .3;
+          const projectileSpeed = 220 * speedMultiplier;
           spawnBossHazard(
             originX,
             originY,
@@ -1439,23 +1440,23 @@
             "bone",
             Math.sin(angle) * projectileSpeed
           );
-          makeBossHazardHome(obstacles[obstacles.length - 1], projectileSpeed, .55);
+          makeBossHazardHome(obstacles[obstacles.length - 1], projectileSpeed, .8);
         }
       } else if (standardPattern === 1) {
-        const count = enraged ? 9 : 7;
+        const count = 5;
         const spacing = WIDTH / count;
         const safeLane = Math.max(0, Math.min(
           count - 1,
           Math.floor((pacman.x + pacman.width / 2) / spacing)
         ));
         for (let index = 0; index < count; index += 1) {
-          if (index === safeLane) continue;
+          if (Math.abs(index - safeLane) <= 1) continue;
           const y = index % 2 === 0 ? -30 : -95;
           spawnBossHazard(index * spacing + spacing / 2, y, 26, 26, "bone");
-          makeBossHazardHome(obstacles[obstacles.length - 1], 245 * speedMultiplier, .65);
+          makeBossHazardHome(obstacles[obstacles.length - 1], 205 * speedMultiplier, .8);
         }
       } else if (standardPattern === 2) {
-        const count = enraged ? 4 : 3;
+        const count = 2;
         const laneWidth = WIDTH / (count + 1);
         const safeLane = Math.max(0, Math.min(
           count,
@@ -1466,14 +1467,14 @@
           spawnBossHazard(lane * laneWidth, 120, 32, groundY - 120, "skullBeam");
         }
       } else if (standardPattern === 3) {
-        const count = enraged ? 7 : 5;
+        const count = 3;
         const targetX = pacman.x + pacman.width / 2;
         for (let index = 0; index < count; index += 1) {
-          const offset = (index - (count - 1) / 2) * 42;
+          const offset = (index - (count - 1) / 2) * 62;
           const x = Math.max(0, Math.min(WIDTH - 30, targetX + offset));
           const y = index % 2 === 0 ? groundY - 36 : 105;
           spawnBossHazard(x, y, 30, 22, "bone");
-          makeBossHazardHome(obstacles[obstacles.length - 1], 220 * speedMultiplier, .8);
+          makeBossHazardHome(obstacles[obstacles.length - 1], 180 * speedMultiplier, .9);
         }
       } else {
         spawnBossFanAttack(boss.x + 25, boss.y + 155, "bone", speedMultiplier);
@@ -1488,10 +1489,10 @@
       pacman.y + pacman.height / 2 - originY,
       pacman.x + pacman.width / 2 - originX
     );
-    const count = 5;
+    const count = 4;
     for (let index = 0; index < count; index += 1) {
-      const angle = targetAngle + (index - (count - 1) / 2) * .22;
-      const projectileSpeed = 275 * speedMultiplier;
+      const angle = targetAngle + (index - (count - 1) / 2) * .3;
+      const projectileSpeed = 235 * speedMultiplier;
       const hazard = obstacles[obstacles.push({
         type: "bossObstacle",
         bossStyle: style,
@@ -1502,7 +1503,7 @@
         bossVx: Math.cos(angle) * projectileSpeed,
         vy: Math.sin(angle) * projectileSpeed,
         life: 3,
-        telegraph: .6,
+        telegraph: .8,
         passed: false,
         angle
       }) - 1];
@@ -1546,9 +1547,9 @@
     const targetX = pacman.x + pacman.width / 2;
     const targetY = pacman.y + pacman.height / 2;
     const origin = getSkullAttackOrigin(targetX, targetY);
-    const shotCounts = [3, 4, 5, 3];
-    const spreads = [.18, .28, .12, .22];
-    const baseSpeeds = [190, 175, 210, 190];
+    const shotCounts = [3, 3, 4, 3];
+    const spreads = [.22, .32, .2, .28];
+    const baseSpeeds = [160, 150, 180, 160];
     const patternIndex = pattern % shotCounts.length;
     const count = shotCounts[patternIndex];
     const spread = spreads[patternIndex];
@@ -1562,7 +1563,7 @@
       hazard.bossVx = Math.cos(angle) * projectileSpeed;
       hazard.vy = Math.sin(angle) * projectileSpeed;
       hazard.angle = angle;
-      hazard.telegraph = .8;
+      hazard.telegraph = 1;
     }
   }
 
@@ -1738,26 +1739,6 @@
       a.x + a.width > b.x &&
       a.y < b.y + b.height &&
       a.y + a.height > b.y;
-  }
-
-  function overlapsSkullBoss(x, y) {
-    if (!boss.active || !boss.isSkull) return false;
-
-    const hitBox = {
-      x: x + pacman.width * .29,
-      y: y + pacman.height * .25,
-      width: pacman.width * .42,
-      height: pacman.height * .58
-    };
-    const centerX = hitBox.x + hitBox.width / 2;
-    const centerY = hitBox.y + hitBox.height / 2;
-    const skullCenterX = boss.x + boss.width / 2;
-    const skullCenterY = boss.y + boss.height / 2 - 19.5 * SKULL_BOSS_SCALE_Y;
-    const radiusX = 84 * SKULL_BOSS_SCALE_X + hitBox.width / 2;
-    const radiusY = 116.5 * SKULL_BOSS_SCALE_Y + hitBox.height / 2 + 8;
-    const horizontal = (centerX - skullCenterX) / radiusX;
-    const vertical = (centerY - skullCenterY) / radiusY;
-    return horizontal * horizontal + vertical * vertical < 1;
   }
 
   function endGame() {
@@ -2318,28 +2299,28 @@
       }
       if (boss.gravityTimer > 0 && dashTimer <= 0) {
         if (boss.type.attackSet !== "temporal") {
-          horizontalDirection += Math.sign(boss.x + boss.width / 2 - pacman.x) * .22;
-          verticalDirection += Math.sign(boss.y + boss.height / 2 - pacman.y) * .22;
+          horizontalDirection += Math.sign(boss.x + boss.width / 2 - pacman.x) * .14;
+          verticalDirection += Math.sign(boss.y + boss.height / 2 - pacman.y) * .14;
         }
       }
-      const bossMoveSpeed = 360 * (1 + bossSpeedLevel * .25) * (dashTimer > 0 ? 2.8 : 1);
+      const timeSlow = boss.type.attackSet === "temporal" &&
+        boss.gravityTimer > 0 &&
+        dashTimer <= 0
+        ? .82
+        : 1;
+      const bossMoveSpeed = 360 * (1 + bossSpeedLevel * .25) *
+        (dashTimer > 0 ? 2.8 : timeSlow);
       if (boss.isSkull) {
         const moveX = horizontalDirection * bossMoveSpeed * dt;
         const moveY = verticalDirection * 300 * dt;
-        const steps = Math.max(1, Math.ceil(Math.max(Math.abs(moveX), Math.abs(moveY)) / 8));
-        for (let step = 0; step < steps; step += 1) {
-          const nextX = Math.max(
-            BOSS_ARENA.left,
-            Math.min(BOSS_ARENA.right - pacman.width, pacman.x + moveX / steps)
-          );
-          if (!overlapsSkullBoss(nextX, pacman.y)) pacman.x = nextX;
-
-          const nextY = Math.max(
-            BOSS_ARENA.top,
-            Math.min(BOSS_ARENA.bottom - pacman.height, pacman.y + moveY / steps)
-          );
-          if (!overlapsSkullBoss(pacman.x, nextY)) pacman.y = nextY;
-        }
+        pacman.x = Math.max(
+          BOSS_ARENA.left,
+          Math.min(BOSS_ARENA.right - pacman.width, pacman.x + moveX)
+        );
+        pacman.y = Math.max(
+          BOSS_ARENA.top,
+          Math.min(BOSS_ARENA.bottom - pacman.height, pacman.y + moveY)
+        );
       } else {
         pacman.x = Math.max(BOSS_ARENA.left, Math.min(
           BOSS_ARENA.right - pacman.width,
@@ -2347,7 +2328,10 @@
         ));
         pacman.y = Math.max(
           BOSS_ARENA.top,
-          Math.min(BOSS_ARENA.bottom - pacman.height, pacman.y + verticalDirection * 300 * dt)
+          Math.min(
+            BOSS_ARENA.bottom - pacman.height,
+            pacman.y + verticalDirection * 300 * timeSlow * dt
+          )
         );
       }
       if (horizontalDirection !== 0) pacman.facing = Math.sign(horizontalDirection);
@@ -2604,8 +2588,10 @@
     drawGalaxy();
     drawPlanets();
     drawGround();
-    if (boss.active) drawBossArena();
-    if (boss.active && boss.isSkull) drawBoss();
+    if (boss.active) {
+      drawBossArena();
+      drawBoss();
+    }
     drawObstacles();
     drawCherries();
     drawLifePickups();
@@ -2617,7 +2603,6 @@
     drawParticles();
     drawSpeedLines();
     drawDashTrail();
-    if (boss.active && !boss.isSkull) drawBoss();
     drawPacman();
   }
 
@@ -3372,105 +3357,149 @@
     ctx.save();
     ctx.translate(
       boss.x + boss.width / 2,
-      boss.y + boss.height / 2 + Math.sin(t * 2.4) * 10 + (design === 12 ? 12 : 0)
+      boss.y + boss.height / 2 + Math.sin(t * 2.4) * 10 + (design === 10 ? 20 : design === 12 ? 12 : 0)
     );
-    ctx.scale((design === 12 ? 2.18 : 2.02) * pulse, (design === 12 ? 2.18 : 2.02) * pulse);
+    const designScale = design === 10 ? 1.55 : 1.7;
+    ctx.scale(designScale * pulse, designScale * pulse);
     ctx.shadowColor = type.accent;
     ctx.shadowBlur = window.pacmanSettings.reducedAnimations ? 0 : 30;
 
     if (design === 10) {
-      ctx.strokeStyle = "#ff2f52";
-      ctx.lineWidth = 5;
-      ctx.globalAlpha = .55;
+      ctx.save();
+      ctx.translate(0, -39);
+      ctx.rotate(t * .18);
+      ctx.strokeStyle = type.accent;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = .48;
       for (let ring = 0; ring < 3; ring += 1) {
         ctx.beginPath();
-        ctx.ellipse(0, -12, 118 - ring * 16, 68 - ring * 8, t * (.09 + ring * .04) + ring * .6, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 105 - ring * 15, 71 - ring * 12, ring * .2, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.globalAlpha = 1;
-
-      ctx.fillStyle = "#050712";
+      ctx.setLineDash([5, 9]);
+      ctx.globalAlpha = .78;
       ctx.beginPath();
-      ctx.moveTo(-53, -45);
-      ctx.lineTo(-105, -18);
-      ctx.lineTo(-78, 28);
-      ctx.lineTo(-112, 91);
-      ctx.lineTo(-48, 70);
-      ctx.lineTo(-18, 112);
-      ctx.lineTo(0, 74);
-      ctx.lineTo(18, 112);
-      ctx.lineTo(48, 70);
-      ctx.lineTo(112, 91);
-      ctx.lineTo(78, 28);
-      ctx.lineTo(105, -18);
-      ctx.lineTo(53, -45);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = "#090b12";
-      ctx.beginPath();
-      ctx.moveTo(-38, -30);
-      ctx.lineTo(-86, 93);
-      ctx.lineTo(-39, 72);
-      ctx.lineTo(-12, 104);
-      ctx.lineTo(0, 68);
-      ctx.lineTo(25, 103);
-      ctx.lineTo(39, 72);
-      ctx.lineTo(86, 93);
-      ctx.lineTo(38, -30);
-      ctx.closePath();
-      ctx.fill();
+      ctx.arc(0, 0, 87, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
 
       ctx.fillStyle = type.secondary;
+      ctx.strokeStyle = "#17365b";
+      ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(-48, -19);
-      ctx.lineTo(-68, 23);
-      ctx.lineTo(-42, 18);
-      ctx.lineTo(-29, 48);
-      ctx.lineTo(0, 34);
-      ctx.lineTo(29, 48);
-      ctx.lineTo(42, 18);
-      ctx.lineTo(68, 23);
-      ctx.lineTo(48, -19);
-      ctx.lineTo(0, -49);
+      ctx.moveTo(-36, -11);
+      ctx.quadraticCurveTo(-68, 8, -71, 45);
+      ctx.lineTo(-99, 105);
+      ctx.quadraticCurveTo(-49, 88, 0, 111);
+      ctx.quadraticCurveTo(49, 88, 99, 105);
+      ctx.lineTo(71, 45);
+      ctx.quadraticCurveTo(68, 8, 36, -11);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
 
-      ctx.fillStyle = type.primary;
+      ctx.strokeStyle = type.primary;
+      ctx.lineWidth = 7;
       ctx.beginPath();
-      ctx.moveTo(-44, -30);
-      ctx.lineTo(-36, -69);
-      ctx.lineTo(-15, -83);
-      ctx.lineTo(0, -68);
-      ctx.lineTo(15, -83);
-      ctx.lineTo(36, -69);
-      ctx.lineTo(44, -30);
-      ctx.lineTo(31, 5);
-      ctx.lineTo(0, 20);
-      ctx.lineTo(-31, 5);
+      ctx.moveTo(-51, 15);
+      ctx.quadraticCurveTo(-69, 46, -82, 91);
+      ctx.moveTo(51, 15);
+      ctx.quadraticCurveTo(69, 46, 82, 91);
+      ctx.stroke();
+
+      ctx.fillStyle = "#07101f";
+      ctx.strokeStyle = type.accent;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, -108);
+      ctx.quadraticCurveTo(-57, -100, -55, -47);
+      ctx.lineTo(-45, -14);
+      ctx.lineTo(-29, -26);
+      ctx.lineTo(0, -15);
+      ctx.lineTo(29, -26);
+      ctx.lineTo(45, -14);
+      ctx.lineTo(55, -47);
+      ctx.quadraticCurveTo(57, -100, 0, -108);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = type.accent;
-      ctx.fillRect(-28, -34, 56, 8);
-      ctx.fillStyle = "#fff2f4";
-      ctx.fillRect(-23, -32, 12, 3);
-      ctx.fillRect(11, -32, 12, 3);
-      ctx.fillStyle = "#111522";
+      ctx.stroke();
+
+      ctx.fillStyle = "#030812";
       ctx.beginPath();
-      ctx.moveTo(-19, 28);
-      ctx.lineTo(0, 40);
-      ctx.lineTo(19, 28);
-      ctx.lineTo(13, 61);
-      ctx.lineTo(0, 75);
-      ctx.lineTo(-13, 61);
-      ctx.closePath();
+      ctx.ellipse(0, -48, 42, 44, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = type.primary;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -48, 37, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#9beaff";
+      ctx.lineWidth = 2;
+      for (let mark = 0; mark < 12; mark += 1) {
+        ctx.save();
+        ctx.translate(0, -48);
+        ctx.rotate(mark * Math.PI / 6);
+        ctx.beginPath();
+        ctx.moveTo(0, -31);
+        ctx.lineTo(0, mark % 3 === 0 ? -25 : -28);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(0, -48);
+      ctx.rotate(-t * .7);
+      ctx.strokeStyle = type.accent;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -23);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(17, 7);
+      ctx.stroke();
+      ctx.fillStyle = "#e7faff";
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#08172a";
       ctx.strokeStyle = type.accent;
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(-13, 47);
-      ctx.lineTo(13, 47);
+      ctx.moveTo(-20, 19);
+      ctx.lineTo(20, 19);
+      ctx.lineTo(4, 39);
+      ctx.lineTo(20, 59);
+      ctx.lineTo(-20, 59);
+      ctx.lineTo(-4, 39);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = type.accent;
+      ctx.beginPath();
+      ctx.moveTo(-11, 48);
+      ctx.lineTo(11, 48);
+      ctx.lineTo(0, 56);
+      ctx.closePath();
+      ctx.fill();
+
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(side * (77 + Math.sin(t * 1.3) * 5), -5);
+        ctx.rotate(side * (t * .45 + .3));
+        ctx.strokeStyle = type.accent;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 13, -.7, 2.5);
+        ctx.moveTo(0, -8);
+        ctx.lineTo(0, 0);
+        ctx.lineTo(side * 6, 4);
+        ctx.stroke();
+        ctx.restore();
+      }
     } else if (design === 11) {
       ctx.strokeStyle = type.accent;
       ctx.lineWidth = 3;
@@ -4638,23 +4667,23 @@
           ctx.rotate(obstacle.angle || 0);
           if (obstacle.telegraph > 0) {
             ctx.globalAlpha = .58;
-            ctx.strokeStyle = "#ffd19a";
+            ctx.strokeStyle = boss.type.accent;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
             ctx.arc(obstacle.width / 2, obstacle.height / 2, obstacle.width * .85, 0, Math.PI * 2);
             ctx.stroke();
             ctx.setLineDash([]);
           }
-          ctx.fillStyle = "#090611";
+          ctx.fillStyle = boss.type.secondary;
           ctx.beginPath();
           ctx.arc(obstacle.width / 2, obstacle.height / 2, obstacle.width * .42, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = "#ff7a18";
+          ctx.strokeStyle = boss.type.accent;
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.arc(obstacle.width / 2, obstacle.height / 2, obstacle.width * .48, -.2, Math.PI * 1.55);
           ctx.stroke();
-          ctx.strokeStyle = "#ffe0b5";
+          ctx.strokeStyle = "#dff7ff";
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(obstacle.width / 2, obstacle.height / 2);

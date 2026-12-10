@@ -1102,10 +1102,10 @@ kbd {
 }
 
 .boss-panel[data-attack-set="temporal"][data-tier="final"] {
-  border-color: #ff7a18;
+  border-color: #53d8ff;
   box-shadow:
-    0 0 20px rgba(255, 122, 24, .62),
-    0 0 42px rgba(83, 24, 5, .5),
+    0 0 20px rgba(83, 216, 255, .48),
+    0 0 42px rgba(18, 53, 94, .5),
     6px 6px 0 rgba(16, 24, 40, .3);
 }
 
@@ -1212,8 +1212,10 @@ kbd {
 .combat-arena[data-tier="shadow"] span { background: #ff3152; color: #fff; }
 .combat-arena[data-tier="cosmic"] { border-color: #b66cff; box-shadow: inset 0 0 26px rgba(182, 108, 255, .14), 0 0 18px rgba(182, 108, 255, .72); }
 .combat-arena[data-tier="cosmic"] span { background: #b66cff; color: #fff; }
-.combat-arena[data-tier="temporal"] { border-color: #ff7a18; box-shadow: inset 0 0 26px rgba(255, 122, 24, .16), 0 0 18px rgba(255, 122, 24, .76); }
-.combat-arena[data-tier="temporal"] span { background: #ff7a18; color: #170a04; }
+.combat-arena[data-tier="temporal"] { border-color: #53d8ff; box-shadow: inset 0 0 26px rgba(83, 216, 255, .14), 0 0 18px rgba(83, 216, 255, .72); }
+.combat-arena[data-tier="temporal"] span { background: #53d8ff; color: #050914; }
+.combat-arena[data-tier="blackHole"] { border-color: #ff6a00; box-shadow: inset 0 0 26px rgba(255, 106, 0, .14), 0 0 18px rgba(255, 106, 0, .72); }
+.combat-arena[data-tier="blackHole"] span { background: #ff6a00; color: #170a04; }
 .combat-arena[data-tier="gulag"] { border-color: #d5c7b5; box-shadow: inset 0 0 26px rgba(234, 217, 201, .08), 0 0 18px rgba(234, 217, 201, .35); }
 .combat-arena[data-tier="gulag"] span { background: #d5c7b5; color: #17151a; }
 .combat-arena[data-tier="skull"] { border-color: transparent; background: transparent; box-shadow: none; }
