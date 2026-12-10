@@ -2586,11 +2586,11 @@
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
     drawSky();
     drawGalaxy();
+    if (boss.active) drawBoss();
     drawPlanets();
     drawGround();
     if (boss.active) {
       drawBossArena();
-      drawBoss();
     }
     drawObstacles();
     drawCherries();
@@ -3097,7 +3097,7 @@
   function drawBoss() {
     if (!boss.active) return;
     ctx.save();
-    ctx.globalAlpha = boss.isSkull ? .3 : .68;
+    ctx.globalAlpha = 1;
     if (boss.isSkull) {
       drawSkullBoss();
       ctx.restore();
