@@ -115,9 +115,9 @@
   skyGradient.addColorStop(.48, "#0c1738");
   skyGradient.addColorStop(1, "#050a1c");
   const gulagBackdropGradient = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-  gulagBackdropGradient.addColorStop(0, "#10070d");
-  gulagBackdropGradient.addColorStop(.5, "#260910");
-  gulagBackdropGradient.addColorStop(1, "#08070c");
+  gulagBackdropGradient.addColorStop(0, "#090a0d");
+  gulagBackdropGradient.addColorStop(.5, "#171719");
+  gulagBackdropGradient.addColorStop(1, "#08090b");
   const GROUND_Y = 355;
   const GRAVITY = 1900;
   const JUMP_SPEED = -700;
@@ -1863,7 +1863,7 @@
     gulagDisplayedSecond = Math.ceil(gulagTime);
     gulagSpawnTimer = .45;
     gulagAttackCount = 0;
-    gulagPlayer = { x: WIDTH / 2, y: HEIGHT / 2 + 10 };
+    gulagPlayer = { x: WIDTH / 2, y: 300 };
     resetGulagJoystick();
     gulagBones = [];
     gulagBeams = [];
@@ -2711,9 +2711,9 @@
       ? .75
       : .75 + Math.sin(performance.now() / 180) * .12;
     ctx.save();
-    ctx.globalAlpha = .78;
-    ctx.translate(480, 210);
-    ctx.scale(1.55, 1.55);
+    ctx.globalAlpha = .98;
+    ctx.translate(480, 245);
+    ctx.scale(1.3, 1.3);
 
     ctx.fillStyle = "#d8cbb8";
     ctx.strokeStyle = "#302a2c";
@@ -2796,8 +2796,8 @@
     ctx.fill();
     ctx.stroke();
 
-    const leftEyeDirection = Math.atan2(gulagPlayer.y - 181, gulagPlayer.x - 419);
-    const rightEyeDirection = Math.atan2(gulagPlayer.y - 181, gulagPlayer.x - 541);
+    const leftEyeDirection = Math.atan2(gulagPlayer.y - 219, gulagPlayer.x - 425);
+    const rightEyeDirection = Math.atan2(gulagPlayer.y - 219, gulagPlayer.x - 535);
     const leftEyeOffsetX = Math.cos(leftEyeDirection) * 8;
     const leftEyeOffsetY = Math.sin(leftEyeDirection) * 10;
     const rightEyeOffsetX = Math.cos(rightEyeDirection) * 8;
@@ -2867,12 +2867,12 @@
     ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = "rgba(5, 4, 8, .7)";
+    ctx.fillStyle = "rgba(5, 4, 8, .2)";
     ctx.fillRect(300, 125, 360, 230);
-    ctx.strokeStyle = `rgba(255, 36, 72, ${pulse})`;
-    ctx.lineWidth = 4;
-    ctx.shadowColor = "#ff173d";
-    ctx.shadowBlur = 20;
+    ctx.strokeStyle = `rgba(234, 217, 201, ${pulse})`;
+    ctx.lineWidth = 3;
+    ctx.shadowColor = "#ead9c9";
+    ctx.shadowBlur = 14;
     ctx.strokeRect(300, 125, 360, 230);
     ctx.shadowBlur = 0;
 
@@ -2884,8 +2884,8 @@
         const x = 310 + (ember * 71) % 340 + Math.sin(animationTime + ember) * 5;
         const y = 350 - phase * 212;
         ctx.globalAlpha = .12 + Math.sin(phase * Math.PI) * .32;
-        ctx.fillStyle = ember % 3 === 0 ? "#ffc2cb" : "#ff3152";
-        ctx.shadowColor = "#ff153c";
+        ctx.fillStyle = ember % 3 === 0 ? "#fff0d6" : "#c5b7a4";
+        ctx.shadowColor = "#ead9c9";
         ctx.shadowBlur = 8;
         ctx.beginPath();
         ctx.arc(x, y, ember % 4 === 0 ? 2.2 : 1.3, 0, Math.PI * 2);
@@ -2902,12 +2902,12 @@
           ? .6
           : .35 + Math.sin(performance.now() / 55) * .25
         : .9;
-      ctx.fillStyle = beam.warning > 0 ? "#ffd8e0" : "#ff173d";
-      ctx.shadowColor = "#ff173d";
+      ctx.fillStyle = beam.warning > 0 ? "#fff5dc" : "#d9c8a9";
+      ctx.shadowColor = "#ead9c9";
       ctx.shadowBlur = beam.warning > 0 ? 9 : 28;
       ctx.fillRect(beam.x - 11, 126, 22, 228);
       if (beam.warning <= 0) {
-        ctx.fillStyle = "#fff1f4";
+        ctx.fillStyle = "#fff5dc";
         ctx.fillRect(beam.x - 3, 126, 6, 228);
       }
       ctx.restore();
@@ -2918,7 +2918,7 @@
       ctx.translate(bone.x, bone.y);
       ctx.rotate(bone.angle);
       ctx.scale(bone.size, bone.size);
-      ctx.shadowColor = "#ff3152";
+      ctx.shadowColor = "#ead9c9";
       ctx.shadowBlur = 11;
       ctx.fillStyle = "#f1d9c9";
       ctx.fillRect(-13, -4, 26, 8);
@@ -2936,9 +2936,9 @@
     ctx.save();
     ctx.translate(heartX, heartY);
     ctx.scale(1.15, 1.15);
-    ctx.shadowColor = "#ff153c";
+    ctx.shadowColor = "#ead9c9";
     ctx.shadowBlur = reducedAnimations ? 12 : 14 + Math.sin(animationTime * 8) * 5;
-    ctx.fillStyle = "#ff244b";
+    ctx.fillStyle = "#ead9c9";
     ctx.beginPath();
     ctx.moveTo(0, 11);
     ctx.bezierCurveTo(-4, 7, -14, 0, -14, -7);

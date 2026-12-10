@@ -611,11 +611,11 @@ kbd {
   color: #fff;
   background:
     linear-gradient(180deg, rgba(31, 38, 59, .98), rgba(4, 10, 22, .98));
-  border: 3px solid #ff3152;
+  border: 3px solid #d5c7b5;
   border-radius: 15px;
   box-shadow:
-    inset 0 0 18px rgba(255, 49, 82, .12),
-    0 0 18px rgba(255, 20, 65, .5);
+    inset 0 0 18px rgba(234, 217, 201, .08),
+    0 0 18px rgba(234, 217, 201, .3);
   text-align: center;
   transform: translateX(-50%);
   pointer-events: none;
@@ -631,8 +631,8 @@ kbd {
   border: 1px solid rgba(255, 255, 255, .7);
   border-top: 0;
   border-radius: 0 0 20px 20px;
-  background: linear-gradient(180deg, #fff0a6 0 35%, #ffd21f 36% 100%);
-  box-shadow: 0 5px 10px rgba(255, 210, 31, .28);
+  background: linear-gradient(180deg, #e8d8c2 0 35%, #b9aa9a 36% 100%);
+  box-shadow: 0 5px 10px rgba(234, 217, 201, .2);
   transform: translateX(-50%);
   clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
 }
@@ -648,10 +648,10 @@ kbd {
 }
 
 .gulag-hud strong {
-  color: #ff3f5f;
+  color: #ead9c9;
   font-size: 18px;
   letter-spacing: .16em;
-  text-shadow: 0 0 12px rgba(255, 30, 70, .9);
+  text-shadow: 0 0 12px rgba(234, 217, 201, .45);
 }
 
 .gulag-hud span {
@@ -1214,8 +1214,8 @@ kbd {
 .combat-arena[data-tier="cosmic"] span { background: #b66cff; color: #fff; }
 .combat-arena[data-tier="temporal"] { border-color: #ff7a18; box-shadow: inset 0 0 26px rgba(255, 122, 24, .16), 0 0 18px rgba(255, 122, 24, .76); }
 .combat-arena[data-tier="temporal"] span { background: #ff7a18; color: #170a04; }
-.combat-arena[data-tier="gulag"] { border-color: #ff3152; box-shadow: inset 0 0 26px rgba(255, 49, 82, .14), 0 0 18px rgba(255, 49, 82, .72); }
-.combat-arena[data-tier="gulag"] span { background: #ff3152; color: #fff; }
+.combat-arena[data-tier="gulag"] { border-color: #d5c7b5; box-shadow: inset 0 0 26px rgba(234, 217, 201, .08), 0 0 18px rgba(234, 217, 201, .35); }
+.combat-arena[data-tier="gulag"] span { background: #d5c7b5; color: #17151a; }
 .combat-arena[data-tier="skull"] { border-color: transparent; background: transparent; box-shadow: none; }
 .combat-arena[data-tier="skull"] span { background: #ff3152; color: #fff; }
 
