@@ -2871,7 +2871,8 @@
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
     const pulse = reducedAnimations ? .85 : .85 + Math.sin(performance.now() / 180) * .08;
-    ctx.globalAlpha = .98;
+    ctx.save();
+    ctx.globalAlpha = .18;
     drawSkullArtwork({
       centerX: 480,
       centerY: 260,
@@ -2881,7 +2882,9 @@
       reducedAnimations,
       eyeTarget: gulagPlayer
     });
+    ctx.restore();
 
+    ctx.globalAlpha = 1;
     ctx.fillStyle = "rgba(5, 4, 8, .2)";
     ctx.fillRect(300, 125, 360, 230);
     ctx.strokeStyle = `rgba(234, 217, 201, ${pulse})`;
@@ -3063,7 +3066,7 @@
   function drawBoss() {
     if (!boss.active) return;
     ctx.save();
-    ctx.globalAlpha = boss.isSkull ? 1 : .68;
+    ctx.globalAlpha = boss.isSkull ? .3 : .68;
     if (boss.isSkull) {
       drawSkullBoss();
       ctx.restore();
